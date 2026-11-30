@@ -1,9 +1,10 @@
-# Swad Ghar — pinned direct dependencies. Install inside the venv only:
-#   python -m venv .venv-restaurant && source .venv-restaurant/bin/activate
-#   pip install -r requirements.txt
-# Pinned so a different Django / Pillow / reportlab on the machine can
-# never conflict with this project.
-Django==5.2.19
-qrcode==8.2
-Pillow==13.0.0
-reportlab==5.1.0
+asgiref
+charset-normalizer
+colorama
+Django
+gunicorn
+pillow
+qrcode
+reportlab
+sqlparse
+tzdata
