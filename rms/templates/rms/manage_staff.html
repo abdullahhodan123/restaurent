@@ -1,0 +1,134 @@
+{% extends "rms/base.html" %}
+{% block content %}
+<style>
+  .panel{background:#fff;border:1.5px solid #e5e7eb;border-radius:16px;padding:1.15rem 1.3rem;box-shadow:0 6px 18px rgba(6,95,70,.06)}
+  .panel h4{font-weight:800;color:var(--swad-green);font-size:1.02rem;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+  .panel h4::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--swad-gold-2),transparent);border-radius:2px}
+  .staff-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.8rem;margin-bottom:1.1rem}
+  .staff-head h2{font-weight:800;color:var(--swad-green);margin:0}
+  .staff-head .count{background:var(--swad-green-soft);color:var(--swad-green);border-radius:999px;padding:.3rem .9rem;font-weight:700;font-size:.85rem}
+  .add-grid input,.add-grid select{border-radius:10px;border:1.5px solid #e5e7eb;padding:.6rem .8rem;font-size:.92rem}
+  .add-grid input:focus,.add-grid select:focus{border-color:var(--swad-green-2);box-shadow:0 0 0 .2rem rgba(14,122,95,.13);outline:none}
+  .btn-add{background:linear-gradient(135deg,var(--swad-green-2),var(--swad-green));border:none;color:#fff;font-weight:700;border-radius:10px}
+  .btn-add:hover{filter:brightness(1.08);color:#fff}
+  .staff-table th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--swad-muted);font-weight:700;border-bottom:2px solid var(--swad-green-soft)}
+  .staff-table td{vertical-align:middle;padding:.65rem .5rem}
+  .staff-table tr:hover{background:#f9fafb}
+  .who{display:flex;align-items:center;gap:.7rem}
+  .avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:none;font-size:.95rem;background:linear-gradient(135deg,var(--swad-green-2),var(--swad-green))}
+  .avatar.gold{background:linear-gradient(135deg,var(--swad-gold-2),var(--swad-gold))}
+  .who .un{font-weight:700;color:var(--swad-ink);line-height:1.2}
+  .who .nm{font-size:.78rem;color:var(--swad-muted)}
+  .role-select{border-radius:9px;border:1.5px solid #e5e7eb;padding:.35rem .6rem;font-size:.85rem;font-weight:600;color:var(--swad-green);background:#fff;cursor:pointer}
+  .role-select:hover{border-color:var(--swad-green-2)}
+  .badge-on{background:var(--swad-green-soft);color:var(--swad-green);border-radius:999px;padding:.25rem .75rem;font-weight:700;font-size:.78rem}
+  .badge-off{background:#fee2e2;color:#b91c1c;border-radius:999px;padding:.25rem .75rem;font-weight:700;font-size:.78rem}
+  .btn-sm2{border-radius:9px;font-size:.8rem;font-weight:700;padding:.35rem .8rem}
+  .hint{font-size:.8rem;color:var(--swad-muted);margin-top:.55rem}
+  .you-tag{font-size:.68rem;background:var(--swad-cream);border:1px dashed var(--swad-gold-2);color:#92400e;border-radius:999px;padding:.1rem .55rem;font-weight:700}
+</style>
+
+<div class="staff-head">
+  <h2>Staff</h2>
+  <span class="count">{{ users|length }} member{{ users|length|pluralize }}</span>
+</div>
+
+<div class="panel mb-3">
+  <h4>➕ Add staff</h4>
+  <form method="post" class="row g-2 add-grid align-items-end">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add">
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-bold text-muted">Username</label>
+      <input name="username" class="w-100" placeholder="e.g. rahim" maxlength="150" required>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-bold text-muted">Full name</label>
+      <input name="first_name" class="w-100" placeholder="Rahim Hossain" maxlength="150">
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small fw-bold text-muted">Password</label>
+      <input name="password" type="password" class="w-100" placeholder="8+ characters" minlength="8" required>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small fw-bold text-muted">Role</label>
+      <select name="group" class="w-100" required>
+        {% for g in groups %}{% if g.name != "Admin" or can_admin %}
+        <option value="{{ g.name }}">{{ g.name }}</option>{% endif %}{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-add w-100">Add staff</button>
+    </div>
+  </form>
+  <div class="hint">Roles decide the landing screen: Manager → dashboard, Cashier → POS, Kitchen → KDS, Waiter → waiter screen.</div>
+</div>
+
+<div class="panel">
+  <h4>👥 Team</h4>
+  <div class="table-responsive">
+  <table class="table staff-table mb-0">
+    <tr><th>Staff</th><th>Role</th><th>Status</th><th class="text-end">Actions</th></tr>
+    {% for u in users %}
+    <tr>
+      <td>
+        <div class="who">
+          <div class="avatar{% if 'Admin' in u.group_names or u.is_superuser %} gold{% endif %}">
+            {{ u.username|slice:":1"|upper }}
+          </div>
+          <div>
+            <div class="un">{{ u.username }}
+              {% if u == user %}<span class="you-tag">you</span>{% endif %}
+              {% if u.is_superuser %}<span class="you-tag">superuser</span>{% endif %}
+            </div>
+            <div class="nm">{{ u.first_name|default:"—" }}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <form method="post" onchange="this.submit()">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="set_group">
+          <input type="hidden" name="user_id" value="{{ u.pk }}">
+          <select name="group" class="role-select" {% if u == user %}disabled{% endif %}>
+            {% for g in groups %}
+            <option value="{{ g.name }}" {% if g.name in u.group_names %}selected{% endif %}{% if g.name == "Admin" and not can_admin %} disabled{% endif %}>{{ g.name }}</option>
+            {% endfor %}
+            {% if not u.group_names %}<option value="" disabled selected>No role</option>{% endif %}
+          </select>
+        </form>
+      </td>
+      <td>
+        {% if u.is_active %}<span class="badge-on">● Active</span>
+        {% else %}<span class="badge-off">● Blocked</span>{% endif %}
+      </td>
+      <td class="text-end">
+        {% if u != user %}
+        <form method="post" class="d-inline">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="toggle">
+          <input type="hidden" name="user_id" value="{{ u.pk }}">
+          {% if u.is_active %}
+          <button class="btn btn-outline-warning btn-sm2" title="Block login">Block</button>
+          {% else %}
+          <button class="btn btn-outline-success btn-sm2" title="Allow login">Unblock</button>
+          {% endif %}
+        </form>
+        <form method="post" class="d-inline" onsubmit="return confirm('Remove {{ u.username }} from staff? This cannot be undone.')">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="user_id" value="{{ u.pk }}">
+          <button class="btn btn-outline-danger btn-sm2" title="Remove">✕ Remove</button>
+        </form>
+        {% else %}
+        <span class="hint">your own account</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" class="text-center text-muted py-4">No staff yet — add the first one above.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}

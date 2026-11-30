@@ -1,0 +1,83 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ RESTAURANT_NAME }}{% endblock %}</title>
+<link rel="icon" type="image/png" href="{% static 'rms/logo.png' %}">
+<link href="{% static 'rms/vendor/bootstrap.min.css' %}" rel="stylesheet">
+<link href="{% static 'rms/swad.css' %}" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  .thermal{width:80mm;margin:auto;font-family:monospace;font-size:13px}
+  @media print{ .no-print{display:none!important} body{margin:0} }
+  .menu-card img{height:170px;object-fit:cover;transition:transform .25s}
+  .menu-card:hover img{transform:scale(1.04)}
+  .nav-link.active{background:rgba(255,255,255,.18)!important;border-radius:8px;color:#fff!important;font-weight:600}
+  .navbar-swad .nav-link{padding:.4rem .7rem}
+  .navbar-brand .brand-sub{font-size:.7rem;font-weight:600;opacity:.85;letter-spacing:.08em}
+</style>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark navbar-swad no-print">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+      <img src="{% static 'rms/logo.png' %}" alt="logo" width="40" height="40" style="border-radius:50%;background:#fff;padding:2px">
+      <span class="d-flex flex-column lh-1">
+        <span>{{ RESTAURANT_NAME }}</span>
+        <span class="brand-sub">RESTAURANT</span>
+      </span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <div class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+      {% if user.is_authenticated %}
+        {% if 'Manager' in USER_GROUPS or user.is_superuser %}
+          <a class="nav-link{% if request.path == '/dashboard/' or request.path == '/' %} active{% endif %}" href="/dashboard/">Dashboard</a>
+        {% endif %}
+        {% if 'Kitchen' in USER_GROUPS or 'Manager' in USER_GROUPS or user.is_superuser %}
+          <a class="nav-link{% if '/kitchen' in request.path %} active{% endif %}" href="/kitchen/">Kitchen</a>
+        {% endif %}
+        {% if 'Waiter' in USER_GROUPS or 'Manager' in USER_GROUPS or user.is_superuser %}
+          <a class="nav-link{% if '/waiter' in request.path %} active{% endif %}" href="/waiter/">Waiter</a>
+        {% endif %}
+        {% if 'Cashier' in USER_GROUPS or 'Manager' in USER_GROUPS or user.is_superuser %}
+          <a class="nav-link{% if '/pos' in request.path %} active{% endif %}" href="/pos/">POS</a>
+        {% endif %}
+        {% if 'Manager' in USER_GROUPS or user.is_superuser %}
+          <div class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle{% if '/manage' in request.path or '/reports' in request.path %} active{% endif %}" href="#" data-bs-toggle="dropdown" aria-expanded="false">Manage</a>
+            <div class="dropdown-menu dropdown-menu-end manage-dd">
+              <div class="dd-head">Manager tools</div>
+              <a class="dropdown-item{% if '/reports' in request.path %} active{% endif %}" href="/reports/"><span class="dd-ic">📊</span>Reports</a>
+              <a class="dropdown-item{% if '/manage/menu' in request.path %} active{% endif %}" href="/manage/menu/"><span class="dd-ic">🍔</span>Menu</a>
+              <a class="dropdown-item{% if '/manage/tables' in request.path and '/manage/tables/qr' not in request.path %} active{% endif %}" href="/manage/tables/"><span class="dd-ic">🪑</span>Tables</a>
+              <a class="dropdown-item{% if '/manage/tables/qr' in request.path %} active{% endif %}" href="/manage/tables/qr/"><span class="dd-ic">📱</span>QR Codes</a>
+              <a class="dropdown-item{% if '/manage/staff' in request.path %} active{% endif %}" href="/manage/staff/"><span class="dd-ic">👥</span>Staff</a>
+              <a class="dropdown-item{% if '/manage/expenses' in request.path %} active{% endif %}" href="/manage/expenses/"><span class="dd-ic">🛒</span>Expenses</a>
+              <a class="dropdown-item{% if '/manage/reservations' in request.path %} active{% endif %}" href="/manage/reservations/"><span class="dd-ic">📅</span>Reservations</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item{% if '/manage/audit' in request.path %} active{% endif %}" href="/manage/audit/"><span class="dd-ic">📝</span>Audit Log</a>
+            </div>
+          </div>
+        {% endif %}
+        <form method="post" action="/logout/" class="d-inline ms-lg-2">{% csrf_token %}
+          <button class="btn btn-outline-light btn-sm">Logout ({{ user.username }})</button>
+        </form>
+      {% else %}
+        <a class="nav-link{% if request.path == '/menu/' %} active{% endif %}" href="/menu/">Menu</a>
+        <a class="nav-link{% if request.path == '/login/' %} active{% endif %}" href="/login/">Staff Login</a>
+      {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+<main class="container py-3">
+  {% for m in messages %}<div class="alert alert-{{ m.tags|default:'info' }}">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{% static 'rms/vendor/bootstrap.bundle.min.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

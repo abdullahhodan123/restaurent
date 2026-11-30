@@ -1,0 +1,226 @@
+{% extends "rms/base.html" %}
+{% load static %}
+{% block title %}{{ RESTAURANT_NAME }} — Authentic Bangladeshi Flavors{% endblock %}
+{% block extra_head %}
+<style>
+  .home-hero{background:linear-gradient(135deg,var(--swad-green) 0%,var(--swad-green-2) 65%,var(--swad-gold) 165%);color:#fff;border-radius:20px;padding:2.6rem 1.5rem 2.3rem;margin-bottom:1.2rem;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(6,95,70,.25);text-align:center}
+  .home-hero::before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;border:1px solid rgba(255,255,255,.14);right:-90px;top:-160px}
+  .home-hero::after{content:"🍽️";position:absolute;right:-10px;bottom:-24px;font-size:7rem;opacity:.12;transform:rotate(-12deg)}
+  .home-hero__inner{position:relative;z-index:1;max-width:760px;margin:0 auto}
+  .hero-eyebrow{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem 1rem;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.2);font-size:.8rem;font-weight:700;backdrop-filter:blur(4px)}
+  .hero-pulse{width:8px;height:8px;border-radius:50%;background:var(--swad-gold-2);box-shadow:0 0 0 4px rgba(245,158,11,.22)}
+  .hero-logo-ring{display:inline-grid;place-items:center;padding:7px;border-radius:50%;margin-top:1rem;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+  .home-logo{width:76px;height:76px;border-radius:50%;background:#fff;padding:4px;box-shadow:0 8px 20px rgba(0,0,0,.26)}
+  .home-hero h1{color:#fff;font-weight:800;font-size:clamp(1.9rem,5vw,2.7rem);margin:1rem 0 .6rem;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .home-hero h1 span{color:#fde68a}
+  .home-lead{max-width:640px;margin:0 auto 1.5rem;font-size:.97rem;line-height:1.7;opacity:.95}
+  .home-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem}
+  .btn-home{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:999px;font-weight:700;padding:.7rem 1.5rem;min-width:200px;box-shadow:0 8px 18px rgba(0,0,0,.14);transition:transform .18s,box-shadow .18s,background .18s}
+  .btn-home svg{width:18px;height:18px;flex:none}
+  .btn-home--gold{border-color:var(--swad-gold-2)!important;color:#1f2937!important}
+  .btn-home--gold:hover{background:#fbbf24!important;border-color:#fbbf24!important;color:#1f2937!important;transform:translateY(-2px)}
+  .btn-outline-light.btn-home:hover{background:rgba(255,255,255,.14)!important;color:#fff!important;transform:translateY(-2px)}
+  .hero-assurances{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.4rem;margin:1.4rem 0 0;padding:0;color:rgba(255,255,255,.9);font-size:.85rem;font-weight:600}
+  .hero-assurances li{display:inline-flex;align-items:center;gap:.4rem}
+  .hero-assurances svg{width:16px;height:16px;color:var(--swad-gold-2)}
+
+  .home-features{margin-bottom:2.2rem}
+  .section-kicker{display:block;font-size:.76rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--swad-green-2)}
+  .home-features .section-kicker{margin-bottom:.7rem}
+  .feature-card{position:relative;height:100%;background:#fff;border:1px solid #f1e7d6;border-radius:18px;padding:1.5rem 1.15rem 1.3rem;text-align:left;overflow:hidden;box-shadow:0 3px 12px rgba(31,41,55,.06);transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column}
+  .feature-card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--swad-green),var(--swad-gold-2))}
+  .feature-card:hover{transform:translateY(-5px);box-shadow:0 16px 32px rgba(31,41,55,.14)}
+  .feature-index{position:absolute;right:1rem;top:.85rem;font-size:.75rem;font-weight:800;letter-spacing:.08em;color:#cbd5e1}
+  .feature-icon{width:56px;height:56px;border-radius:16px;display:inline-grid;place-items:center;background:linear-gradient(135deg,var(--swad-green-soft),#fff7e6);color:var(--swad-green)}
+  .feature-title{font-size:1.03rem;font-weight:800;color:var(--swad-green);margin:.9rem 0 .4rem}
+  .feature-text{color:var(--swad-muted);font-size:.89rem;margin:0;line-height:1.55;overflow-wrap:anywhere}
+
+  .home-popular{margin-bottom:2rem}
+  .popular-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin:0 0 1.1rem}
+  .popular-head h2{font-weight:800;color:var(--swad-green);font-size:1.5rem;margin:.2rem 0 0}
+  .popular-sub{margin:.25rem 0 0;color:var(--swad-muted);font-size:.9rem}
+  .popular-all{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1.1rem;border-radius:999px;background:#fff;border:1px solid #f1e7d6;font-weight:700;font-size:.9rem;color:var(--swad-green);box-shadow:0 3px 10px rgba(31,41,55,.06);white-space:nowrap}
+  .popular-all:hover{background:var(--swad-green);border-color:var(--swad-green);color:#fff;text-decoration:none}
+
+  .menu-card{border:1px solid #f1e7d6;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 3px 12px rgba(31,41,55,.06);transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column;color:inherit;text-decoration:none}
+  .menu-card:hover{transform:translateY(-5px);box-shadow:0 16px 32px rgba(31,41,55,.14);color:inherit}
+  .menu-card .img-wrap{position:relative;overflow:hidden;height:170px;display:grid;place-items:center;background:linear-gradient(135deg,#f7f2e7 0%,#eefaf4 100%)}
+  .menu-card .img-wrap img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;padding:.7rem;transition:transform .25s}
+  .menu-card:hover .img-wrap img{transform:scale(1.05)}
+  .menu-card .card-body{display:flex;flex-direction:column;flex:1;padding:.9rem .95rem 1rem}
+  .menu-card .card-title{font-weight:800;font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+  .price-tag{font-weight:800;color:#b45309;background:#fef3c7;border-radius:999px;padding:.18rem .6rem;font-size:.9rem;white-space:nowrap}
+  .desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.84rem;line-height:1.5;color:var(--swad-muted);margin:.4rem 0 .5rem}
+  .veg-row{display:flex;align-items:center;gap:.45rem;font-size:.8rem;font-weight:600;color:var(--swad-muted);margin-top:auto}
+  .food-badge{position:absolute;top:.55rem;left:.55rem;background:rgba(255,255,255,.95);border-radius:999px;padding:.2rem .6rem;font-size:.75rem;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.14);display:inline-flex;align-items:center;gap:.3rem;letter-spacing:.02em}
+  .prep-chip{position:absolute;bottom:.55rem;right:.55rem;background:rgba(17,24,39,.78);color:#fff;border-radius:999px;padding:.2rem .65rem;font-size:.74rem;font-weight:600;backdrop-filter:blur(3px)}
+  .veg-dot{width:13px;height:13px;border:2px solid #16a34a;border-radius:3px;display:inline-grid;place-items:center;flex:none}
+  .veg-dot::after{content:"";width:6px;height:6px;border-radius:50%;background:#16a34a}
+  .nonveg-dot{width:13px;height:13px;border:2px solid #dc2626;border-radius:3px;display:inline-grid;place-items:center;flex:none}
+  .nonveg-dot::after{content:"";width:6px;height:6px;border-radius:50%;background:#dc2626}
+  .dish-empty{padding:1.4rem;border:1px dashed #e0d3ba;border-radius:16px;background:#fff;color:var(--swad-muted);text-align:center}
+  .dish-empty a{color:var(--swad-green-2);font-weight:700}
+
+  .home-footer{border-top:1px solid #eadcc4;padding:1.5rem 0 2rem;display:grid;grid-template-columns:minmax(0,1.4fr) auto auto;align-items:center;gap:1.2rem;color:var(--swad-muted);font-size:.85rem}
+  .footer-brand{display:flex;align-items:center;gap:.8rem;min-width:0}
+  .footer-brand img{width:46px;height:46px;border-radius:50%;background:#fff;padding:3px;flex:none}
+  .footer-brand strong{display:block;color:var(--swad-green);overflow-wrap:anywhere}
+  .footer-brand span{display:block;color:var(--swad-muted);font-size:.82rem;margin-top:.15rem}
+  .footer-links{display:flex;gap:1rem;flex-wrap:wrap}
+  .footer-links a{color:var(--swad-green-2);font-weight:700;font-size:.88rem}
+  .footer-links a:hover{color:var(--swad-gold);text-decoration:underline}
+  .footer-note{white-space:nowrap}
+
+  @media (max-width:575.98px){
+    .home-hero{padding:2rem 1rem 1.8rem}
+    .home-logo{width:62px;height:62px}
+    .home-hero h1{font-size:1.75rem}
+    .home-lead{font-size:.9rem}
+    .home-actions{flex-direction:column;align-items:stretch}
+    .btn-home{width:100%;min-width:0}
+    .hero-assurances{flex-direction:column;align-items:center;gap:.45rem}
+    .feature-card{padding:1.3rem 1rem}
+    .feature-icon{width:50px;height:50px;border-radius:14px}
+    .popular-head{align-items:flex-start;flex-direction:column}
+    .home-footer{grid-template-columns:1fr;text-align:center;justify-content-items:center;gap:1rem}
+    .footer-brand{justify-content:center}
+    .footer-links{justify-content:center}
+  }
+</style>
+{% endblock %}
+{% block content %}
+<section class="home-hero">
+  <div class="home-hero__inner">
+    <span class="hero-eyebrow"><span class="hero-pulse"></span> Fresh today</span>
+    <div class="hero-logo-ring">
+      <img src="{% static 'rms/logo.png' %}" class="home-logo" alt="{{ RESTAURANT_NAME }}">
+    </div>
+    <h1>{{ RESTAURANT_NAME }}</h1>
+    <p class="home-lead">
+      Authentic Bangladeshi flavors, fresh every day. Scan your table QR to browse the menu and order — no login needed.
+    </p>
+    <div class="home-actions">
+      <a href="/menu/" class="btn btn-warning btn-home btn-home--gold">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <span>View Menu</span>
+      </a>
+      <a href="/login/" class="btn btn-outline-light btn-home">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.6 3 8.2 7 10 4-1.8 7-5.4 7-10V6l-7-3Z"/><path d="M9.5 12.2 11 14l3.5-4"/></svg>
+        <span>Staff Login</span>
+      </a>
+    </div>
+    <ul class="hero-assurances">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg> No login needed</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg> Scan at your table</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg> Fresh from kitchen</li>
+    </ul>
+  </div>
+</section>
+
+<section class="home-features" aria-label="How it works">
+  <div class="section-kicker">How it works</div>
+  <div class="row g-3">
+    <div class="col-12 col-md-6 col-lg-3">
+      <article class="feature-card">
+        <span class="feature-index">01</span>
+        <span class="feature-icon">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20.5 14v3M14 20.5h3M20.5 20.5h.01"/></svg>
+        </span>
+        <h2 class="feature-title">Scan &amp; Order</h2>
+        <p class="feature-text">Scan the table QR code and order straight from your phone.</p>
+      </article>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+      <article class="feature-card">
+        <span class="feature-index">02</span>
+        <span class="feature-icon">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11h16v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6Z"/><path d="M2.5 11h19M8 7.5c0-1.2 1-1.7 1-3M12 7.5c0-1.2 1-1.7 1-3M16 7.5c0-1.2 1-1.7 1-3"/></svg>
+        </span>
+        <h2 class="feature-title">Fresh Kitchen</h2>
+        <p class="feature-text">Every order goes straight to our fresh kitchen.</p>
+      </article>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+      <article class="feature-card">
+        <span class="feature-index">03</span>
+        <span class="feature-icon">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+        </span>
+        <h2 class="feature-title">Fast Service</h2>
+        <p class="feature-text">Quick food, quick service — served hot.</p>
+      </article>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+      <article class="feature-card">
+        <span class="feature-index">04</span>
+        <span class="feature-icon">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg>
+        </span>
+        <h2 class="feature-title">Easy Payment</h2>
+        <p class="feature-text">Cash, bKash or Nagad — pay the easy way.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="home-popular">
+  <div class="popular-head">
+    <div>
+      <span class="section-kicker">From our kitchen</span>
+      <h2>Popular Dishes</h2>
+      <p class="popular-sub">Scan the menu to see the full selection and place your order.</p>
+    </div>
+    <a href="/menu/" class="popular-all">
+      See full menu
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+  <div class="row g-3">
+    {% for item in popular %}
+    <div class="col-6 col-md-4 col-xl-3">
+      <a class="menu-card h-100" href="/menu/">
+        <span class="img-wrap">
+          {% if item.image %}
+          <img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy">
+          {% else %}
+          <svg viewBox="0 0 100 100" width="56" height="56" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="23"/></svg>
+          {% endif %}
+          <span class="food-badge">{% if item.is_veg %}🌱 Veg{% else %}🍗 Non-veg{% endif %}</span>
+          <span class="prep-chip">⏱ {{ item.prep_time_min }} min</span>
+        </span>
+        <span class="card-body">
+          <span class="d-flex justify-content-between align-items-start gap-2">
+            <span class="card-title">{{ item.name }}</span>
+            <span class="price-tag">{{ CURRENCY }} {{ item.price }}</span>
+          </span>
+          {% if item.description %}<span class="desc">{{ item.description }}</span>{% endif %}
+          <span class="veg-row">
+            <i class="{% if item.is_veg %}veg-dot{% else %}nonveg-dot{% endif %}"></i>
+            {{ item.category.name }}
+          </span>
+        </span>
+      </a>
+    </div>
+    {% empty %}
+    <div class="col-12">
+      <div class="dish-empty">No popular dishes yet. <a href="/menu/">Browse the menu</a></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<footer class="home-footer">
+  <div class="footer-brand">
+    <img src="{% static 'rms/logo.png' %}" alt="{{ RESTAURANT_NAME }}">
+    <div>
+      <strong>{{ RESTAURANT_NAME }}</strong>
+      <span>Authentic Bangladeshi flavors, fresh every day.</span>
+    </div>
+  </div>
+  <nav class="footer-links" aria-label="Quick links">
+    <a href="/menu/">Menu</a>
+    <a href="/login/">Staff Login</a>
+  </nav>
+  <div class="footer-note">Scan · Order · Enjoy</div>
+</footer>
+{% endblock %}

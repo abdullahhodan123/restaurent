@@ -1,0 +1,151 @@
+{% extends "rms/base.html" %}
+{% block title %}Cashier POS — {{ RESTAURANT_NAME }}{% endblock %}
+{% block extra_head %}
+<style>
+  .pos-hero{background:linear-gradient(120deg,#065f46,#0e7a5f 55%,#b45309 145%);color:#fff;border-radius:18px;padding:1.4rem 1.7rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.2rem;box-shadow:0 10px 26px rgba(6,95,70,.28)}
+  .pos-hero h2{font-weight:800;margin:0}
+  .pos-hero .sub{opacity:.85;font-size:.92rem}
+  .hero-chips{display:flex;gap:.5rem;flex-wrap:wrap}
+  .hero-chips span{background:rgba(255,255,255,.18);border-radius:999px;padding:.35rem .9rem;font-size:.85rem;font-weight:600}
+  .kpi{background:#fff;border-radius:16px;padding:1rem 1.2rem;box-shadow:0 4px 16px rgba(31,41,55,.07);position:relative;overflow:hidden;height:100%}
+  .kpi::after{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--swad-green-2)}
+  .kpi.gold::after{background:var(--swad-gold-2)} .kpi.blue::after{background:#3b82f6} .kpi.red::after{background:#ef4444}
+  .kpi .lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--swad-muted);font-weight:700}
+  .kpi .val{font-size:1.55rem;font-weight:800;color:var(--swad-green);line-height:1.2}
+  .kpi.gold .val{color:var(--swad-gold)} .kpi.blue .val{color:#2563eb} .kpi.red .val{color:#dc2626}
+  .kpi .foot{font-size:.78rem;color:var(--swad-muted)}
+  .panel{background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(31,41,55,.07);padding:1.2rem 1.3rem;height:100%}
+  .panel h4{font-weight:800;color:var(--swad-green);font-size:1.02rem;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+  .panel h4::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#e5e7eb,transparent)}
+  .live-dot{width:9px;height:9px;border-radius:50%;background:#22c55e;display:inline-block;animation:blink 1.2s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+  .table-card{background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(31,41,55,.08);overflow:hidden;height:100%;display:flex;flex-direction:column;transition:transform .15s;border:1.5px solid transparent}
+  .table-card:hover{transform:translateY(-3px);border-color:#bbf7d0}
+  .table-card.has-bill{border-color:#fcd34d}
+  .table-card .thead{background:linear-gradient(135deg,var(--swad-green-2),var(--swad-green));color:#fff;padding:.7rem 1rem;display:flex;justify-content:space-between;align-items:center}
+  .table-card .thead .tno{font-weight:800;font-size:1.05rem}
+  .table-card .tbody{padding:.9rem 1rem;flex:1;display:flex;flex-direction:column;gap:.35rem}
+  .table-card .meta{font-size:.83rem;color:var(--swad-muted)}
+  .table-card .total{font-size:1.3rem;font-weight:800;color:var(--swad-gold)}
+  .table-card .tactions{padding:.7rem 1rem;border-top:1px solid #f3f4f6;display:flex;gap:.5rem}
+  .table-card .tactions .btn{flex:1;font-weight:600;font-size:.87rem}
+  .badge-st{font-size:.7rem;padding:.3rem .65rem;border-radius:999px;font-weight:700}
+  .live-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.6rem .2rem;border-bottom:1px dashed #e5e7eb;font-size:.9rem}
+  .live-row:last-child{border-bottom:none}
+  .live-row .ono{font-weight:700}
+  .empty-note{text-align:center;color:var(--swad-muted);padding:1.6rem 0}
+  .sound-toggle{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:.3rem .9rem;font-size:.82rem;font-weight:600;cursor:pointer}
+  .sound-toggle.off{opacity:.6}
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="pos-hero">
+  <div>
+    <h2>💵 Cashier POS</h2>
+    <div class="sub">{{ RESTAURANT_NAME }} · live orders auto-refresh</div>
+  </div>
+  <div class="hero-chips">
+    <span>🪑 {{ sessions|length }} open</span>
+    <span>⏳ {{ pending_orders }} pending</span>
+    <button class="sound-toggle" id="snd" onclick="toggleSound()">🔔 Sound ON</button>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="kpi">
+    <div class="lbl">Collected Today</div>
+    <div class="val">{{ CURRENCY }} {{ collected_today|floatformat:2 }}</div>
+    <div class="foot">payments received today</div>
+  </div></div>
+  <div class="col-6 col-lg-3"><div class="kpi gold">
+    <div class="lbl">Open Bills</div>
+    <div class="val">{{ open_bill_count }}</div>
+    <div class="foot">due {{ CURRENCY }} {{ open_bill_due|floatformat:2 }}</div>
+  </div></div>
+  <div class="col-6 col-lg-3"><div class="kpi blue">
+    <div class="lbl">Open Tables</div>
+    <div class="val">{{ sessions|length }}</div>
+    <div class="foot">active table sessions</div>
+  </div></div>
+  <div class="col-6 col-lg-3"><div class="kpi {% if pending_orders %}red{% endif %}">
+    <div class="lbl">Pending Orders</div>
+    <div class="val">{{ pending_orders }}</div>
+    <div class="foot">waiting in kitchen queue</div>
+  </div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="panel mb-3">
+      <h4>🪑 Open tables
+        <span class="live-dot ms-1" style="flex:none"></span></h4>
+      <div class="row g-3">
+        {% for s in sessions %}
+        <div class="col-sm-6">
+          <div class="table-card {% if s.has_bill %}has-bill{% endif %}">
+            <div class="thead">
+              <span class="tno">Table {{ s.table.number }}</span>
+              <span class="badge-st bg-light text-dark">{{ s.order_count }} order{{ s.order_count|pluralize }}</span>
+            </div>
+            <div class="tbody">
+              <div class="meta">🕐 since {{ s.started_at|time:"H:i" }} · {{ s.table.seats }} seats</div>
+              <div class="total">{{ CURRENCY }} {{ s.running_total|floatformat:2 }}</div>
+              <div class="meta">{% if s.has_bill %}🧾 bill already created{% else %}running total{% endif %}</div>
+            </div>
+            <div class="tactions">
+              <a href="/pos/bill/{{ s.id }}/" class="btn btn-success">🧾 {% if s.has_bill %}Open Bill{% else %}Bill{% endif %} →</a>
+              <form method="post" action="/pos/release/{{ s.id }}/" class="m-0"
+                    onsubmit="return confirm('Release Table {{ s.table.number }}?')">
+                {% csrf_token %}
+                <button class="btn btn-outline-secondary" style="flex:0 0 auto;padding:.35rem .7rem"
+                        title="Release table">🚪</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-note">🪑 No open tables right now — waiting for guests to scan QR.<br><small>All tables are free.</small></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="panel">
+      <h4>📡 Live orders <span class="live-dot"></span>
+        <span class="fs-6 fw-normal text-muted ms-auto" style="flex:none">every {{ POLL_INTERVAL_MS }}ms</span></h4>
+      <div id="live-orders"><div class="empty-note">Loading…</div></div>
+      <div class="small text-muted mt-2">🔔 sound plays on new pending orders (toggle above).</div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+let seen = new Set(), since = new Date(Date.now() - 12*3600*1000).toISOString();
+let soundOn = localStorage.getItem("pos_sound") !== "0";
+function paintSound(){ const b=document.getElementById("snd"); b.textContent = soundOn ? "🔔 Sound ON" : "🔕 Sound OFF"; b.classList.toggle("off", !soundOn); }
+function toggleSound(){ soundOn = !soundOn; localStorage.setItem("pos_sound", soundOn ? "1":"0"); paintSound(); }
+paintSound();
+const BADGE = {PENDING:"bg-secondary", PREPARING:"bg-primary", READY:"bg-info text-dark", SERVED:"bg-success", CANCELLED:"bg-danger"};
+function beep(){ try{ const ctx = new (window.AudioContext||window.webkitAudioContext)(); const o = ctx.createOscillator(); o.connect(ctx.destination); o.start(); setTimeout(()=>o.stop(), 600); }catch(e){} }
+async function poll(){
+  const r = await fetch("/api/pos/orders/?since=" + encodeURIComponent(since));
+  if(!r.ok) return; const d = await r.json(); since = d.now;
+  if(!d.orders.length){ document.getElementById("live-orders").innerHTML = "<div class='empty-note'>No active orders</div>"; return; }
+  let html = "";
+  for(const o of d.orders){
+    if(!seen.has(o.id)){ seen.add(o.id); if(o.status==="PENDING" && soundOn) beep(); }
+    const cls = BADGE[o.status] || "bg-secondary";
+    html += `<div class="live-row">
+      <span><span class="ono">${o.order_no}</span> <span class="text-muted">· T${o.table}</span></span>
+      <span><b>{{ CURRENCY }} ${o.subtotal}</b> <span class="badge-st ${cls}">${o.status}</span></span>
+    </div>`;
+  }
+  document.getElementById("live-orders").innerHTML = html;
+}
+poll(); setInterval(poll, {{ POLL_INTERVAL_MS }});
+</script>
+{% endblock %}

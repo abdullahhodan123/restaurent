@@ -1,0 +1,150 @@
+{% extends "rms/base.html" %}
+{% block content %}
+<style>
+  .staff-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.8rem;margin-bottom:1.1rem}
+  .staff-head h2{font-weight:800;color:var(--swad-green);margin:0}
+  .staff-head .count{background:var(--swad-green-soft);color:var(--swad-green);border-radius:999px;padding:.3rem .9rem;font-weight:700;font-size:.85rem}
+  .panel{background:#fff;border:1.5px solid #e5e7eb;border-radius:16px;padding:1.15rem 1.3rem;box-shadow:0 6px 18px rgba(6,95,70,.06)}
+  .panel h4{font-weight:800;color:var(--swad-green);font-size:1.02rem;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+  .panel h4::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--swad-gold-2),transparent);border-radius:2px}
+  .kpi{position:relative;background:#fff;border:1.5px solid #e5e7eb;border-radius:16px;padding:.95rem 1.1rem;overflow:hidden}
+  .kpi::after{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--swad-green)}
+  .kpi.gold::after{background:var(--swad-gold-2)} .kpi.blue::after{background:#3b82f6}
+  .kpi .lbl{font-size:.73rem;text-transform:uppercase;letter-spacing:.06em;color:var(--swad-muted);font-weight:700}
+  .kpi .val{font-size:1.55rem;font-weight:800;color:var(--swad-green);line-height:1.25}
+  .kpi.gold .val{color:var(--swad-gold)} .kpi.blue .val{color:#2563eb}
+  .add-grid input{border-radius:10px;border:1.5px solid #e5e7eb;padding:.6rem .8rem;font-size:.92rem}
+  .add-grid input:focus{border-color:var(--swad-green-2);box-shadow:0 0 0 .2rem rgba(14,122,95,.13);outline:none}
+  .btn-add{background:linear-gradient(135deg,var(--swad-green-2),var(--swad-green));border:none;color:#fff;font-weight:700;border-radius:10px}
+  .btn-add:hover{filter:brightness(1.08);color:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.9rem}
+  .chip{border-radius:999px;font-size:.8rem;font-weight:700;padding:.32rem .95rem;border:1.5px solid #e5e7eb;background:#fff;color:var(--swad-green);text-decoration:none}
+  .chip:hover{background:var(--swad-green-soft);border-color:var(--swad-green-2)}
+  .chip.on{background:var(--swad-green);border-color:var(--swad-green);color:#fff}
+  .exp-table th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--swad-muted);font-weight:700;border-bottom:2px solid var(--swad-green-soft)}
+  .exp-table td{vertical-align:middle;padding:.65rem .5rem}
+  .exp-table tr:hover{background:#f9fafb}
+  .cat-badge{background:var(--swad-cream);border:1px solid #f0e0c0;color:#92400e;border-radius:999px;padding:.18rem .7rem;font-size:.78rem;font-weight:700;white-space:nowrap}
+  .amt{font-weight:800;color:var(--swad-gold);white-space:nowrap}
+  .who-mini{font-size:.8rem;color:var(--swad-muted)}
+  .btn-sm2{border-radius:9px;font-size:.8rem;font-weight:700;padding:.35rem .8rem}
+  .bar-wrap{display:flex;align-items:center;gap:.7rem;margin-bottom:.55rem}
+  .bar-wrap .nm{flex:0 0 130px;font-size:.83rem;font-weight:600;color:var(--swad-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar{flex:1;height:10px;background:#f3f4f6;border-radius:999px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--swad-green-2),var(--swad-green));border-radius:999px}
+  .bar-wrap .vl{flex:0 0 auto;font-size:.8rem;font-weight:800;color:var(--swad-green)}
+  .empty-note{text-align:center;color:var(--swad-muted);padding:1.5rem 0}
+  .field-err{color:#dc2626;font-size:.75rem;margin-top:.2rem}
+  .filter-note{font-size:.8rem;color:var(--swad-muted);margin-bottom:.6rem}
+</style>
+
+<div class="staff-head">
+  <h2>Expenses</h2>
+  <span class="count">{{ count }} entr{{ count|pluralize:"y,ies" }}</span>
+</div>
+
+<div class="row g-2 mb-3">
+  <div class="col-4 col-md-4"><div class="kpi">
+    <div class="lbl">Today</div>
+    <div class="val">{{ CURRENCY }}{{ sum_today|floatformat:2 }}</div>
+  </div></div>
+  <div class="col-4 col-md-4"><div class="kpi gold">
+    <div class="lbl">This month</div>
+    <div class="val">{{ CURRENCY }}{{ sum_month|floatformat:2 }}</div>
+  </div></div>
+  <div class="col-4 col-md-4"><div class="kpi blue">
+    <div class="lbl">All time</div>
+    <div class="val">{{ CURRENCY }}{{ sum_all|floatformat:2 }}</div>
+  </div></div>
+</div>
+
+<div class="panel mb-3">
+  <h4>➕ Add expense</h4>
+  {% if form.errors %}<div class="alert alert-danger py-2">{{ form.errors|first }}</div>{% endif %}
+  <form method="post" class="row g-2 add-grid align-items-end">
+    {% csrf_token %}
+    <div class="col-12 col-md-4">
+      <label class="form-label small fw-bold text-muted">Title</label>
+      <input name="title" class="w-100" placeholder="e.g. Bazaar" maxlength="200" required
+             value="{{ form.title.value|default:'' }}">
+      {% if form.title.errors %}<div class="field-err">{{ form.title.errors|first }}</div>{% endif %}
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small fw-bold text-muted">Category</label>
+      <input name="category" class="w-100" list="cat-list" placeholder="General" maxlength="100"
+             value="{{ form.category.value|default:'General' }}">
+      <datalist id="cat-list">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small fw-bold text-muted">Amount ({{ CURRENCY }})</label>
+      <input name="amount" type="number" step="0.01" min="0.01" class="w-100" placeholder="0.00" required
+             value="{{ form.amount.value|default:'' }}">
+      {% if form.amount.errors %}<div class="field-err">{{ form.amount.errors|first }}</div>{% endif %}
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small fw-bold text-muted">Date</label>
+      <input name="date" type="date" class="w-100" required value="{{ form.date.value|default:'' }}">
+      {% if form.date.errors %}<div class="field-err">{{ form.date.errors|first }}</div>{% endif %}
+    </div>
+    <div class="col-6 col-md-2">
+      <button class="btn btn-add w-100">Add expense</button>
+    </div>
+  </form>
+  <div class="hint" style="font-size:.8rem;color:var(--swad-muted);margin-top:.55rem">
+    Added by {{ user.username }} — counted in today's bazaar on the dashboard.
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-8">
+    <div class="panel">
+      <h4>🧾 Expense entries</h4>
+      <div class="chips">
+        <a class="chip{% if month == this_month %} on{% endif %}" href="?month={{ this_month }}">This month</a>
+        <a class="chip{% if month == last_month %} on{% endif %}" href="?month={{ last_month }}">Last month</a>
+        <a class="chip{% if not month %} on{% endif %}" href="?">All time</a>
+        {% if month %}<span class="filter-note align-self-center">shown: {{ CURRENCY }}{{ sum_filtered|floatformat:2 }}</span>{% endif %}
+      </div>
+      <div class="table-responsive">
+      <table class="table exp-table mb-0">
+        <tr><th>Date</th><th>Title</th><th>Category</th><th class="text-end">Amount</th><th>By</th><th></th></tr>
+        {% for e in expenses %}
+        <tr>
+          <td style="white-space:nowrap">{{ e.date|date:"d M Y" }}</td>
+          <td style="font-weight:600">{{ e.title }}</td>
+          <td><span class="cat-badge">{{ e.category }}</span></td>
+          <td class="text-end amt">{{ CURRENCY }}{{ e.amount }}</td>
+          <td class="who-mini">{{ e.added_by|default:"—" }}</td>
+          <td class="text-end">
+            <form method="post" class="d-inline" onsubmit="return confirm('Delete &quot;{{ e.title|escapejs }}&quot; ({{ CURRENCY }}{{ e.amount }})?')">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="expense_id" value="{{ e.pk }}">
+              <button class="btn btn-outline-danger btn-sm2" title="Delete">✕</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="empty-note">No expenses in this view — add one above or change the filter.</td></tr>
+        {% endfor %}
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="panel">
+      <h4>📊 By category{% if month %} ({{ month }}){% endif %}</h4>
+      {% for c in by_category %}
+      <div class="bar-wrap">
+        <span class="nm" title="{{ c.category }}">{{ c.category }}</span>
+        <div class="bar"><i style="width:{{ c.pct }}%"></i></div>
+        <span class="vl">{{ CURRENCY }}{{ c.t|floatformat:0 }}</span>
+      </div>
+      {% empty %}
+      <div class="empty-note">Nothing to break down yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

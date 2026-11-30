@@ -1,0 +1,158 @@
+{% extends "rms/base.html" %}
+{% block title %}Bill Table {{ session.table.number }} — {{ RESTAURANT_NAME_BN }}{% endblock %}
+{% block extra_head %}
+<style>
+  .bill-hero{background:linear-gradient(120deg,#065f46,#0e7a5f 60%,#b45309 150%);color:#fff;border-radius:18px;padding:1.3rem 1.7rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.2rem;box-shadow:0 10px 26px rgba(6,95,70,.28)}
+  .bill-hero h2{font-weight:800;margin:0}
+  .bill-hero .sub{opacity:.85;font-size:.9rem}
+  .pill{background:rgba(255,255,255,.18);border-radius:999px;padding:.35rem .9rem;font-size:.85rem;font-weight:600}
+  .panel{background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(31,41,55,.07);padding:1.2rem 1.3rem;height:100%}
+  .panel h4{font-weight:800;color:var(--swad-green);font-size:1.02rem;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+  .panel h4::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#e5e7eb,transparent)}
+  .sum-row{display:flex;justify-content:space-between;padding:.45rem 0;font-size:.95rem;border-bottom:1px dashed #eee}
+  .sum-row.total{border-bottom:none;border-top:3px solid var(--swad-green);margin-top:.4rem;padding-top:.7rem;font-size:1.25rem;font-weight:800;color:var(--swad-green)}
+  .sum-row.due{color:#dc2626;font-weight:800}
+  .sum-row.paid{color:#16a34a;font-weight:700}
+  .status-chip{display:inline-block;border-radius:999px;padding:.3rem .9rem;font-weight:800;font-size:.82rem}
+  .st-OPEN{background:#fef3c7;color:#92400e} .st-PAID{background:#dcfce7;color:#166534}
+  .st-PARTIAL{background:#dbeafe;color:#1e40af} .st-VOID{background:#fee2e2;color:#991b1b}
+  .items-scroll{max-height:320px;overflow:auto}
+  .method-btns .btn{font-weight:700}
+  .method-btns input{position:absolute;opacity:0;pointer-events:none}
+  .method-btns label{display:block;text-align:center;border:2px solid #e5e7eb;border-radius:12px;padding:.6rem .4rem;cursor:pointer;font-weight:700;font-size:.9rem;margin-bottom:.5rem;transition:.12s}
+  .method-btns input:checked + label{border-color:var(--swad-green-2);background:var(--swad-green-soft);color:var(--swad-green)}
+  .qty-badge{background:#f3f4f6;border-radius:8px;padding:.15rem .55rem;font-weight:700;font-size:.85rem}
+  .empty-note{text-align:center;color:var(--swad-muted);padding:1.4rem 0}
+  .manual-grid label{font-size:.82rem;font-weight:600;color:var(--swad-muted)}
+  .manual-grid input{border-radius:10px}
+  details.manual summary{cursor:pointer;font-weight:700;color:var(--swad-green);margin-bottom:.7rem}
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="bill-hero">
+  <div>
+    <h2>🧾 Bill — Table {{ session.table.number }}</h2>
+    <div class="sub">Session #{{ session.id }} · started {{ session.started_at|date:"d M, H:i" }}</div>
+  </div>
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+    {% if bill %}<span class="status-chip st-{{ bill.status }}">{{ bill.get_status_display }}</span>{% endif %}
+    <span class="pill">🪑 Table {{ session.table.number }}</span>
+    <a href="/pos/" class="pill" style="text-decoration:none;color:#fff">← Back to POS</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7"><div class="panel mb-3">
+    <h4>🍽️ Order items / অর্ডারের খাবার</h4>
+    <div class="items-scroll">
+      <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Item</th><th>Order</th><th class="text-center">Qty</th><th class="text-end">Price</th><th class="text-end">Total</th></tr></thead>
+        <tbody>
+        {% for o in session.orders.all %}{% if o.status != "CANCELLED" %}{% for i in o.items.all %}{% if i.status != "CANCELLED" %}
+        <tr>
+          <td><b>{{ i.menu_item.name }}</b>{% if i.note %}<br><small class="text-muted">📝 {{ i.note }}</small>{% endif %}</td>
+          <td><small class="text-muted">{{ o.order_no }}<br>{{ o.status }}{% if i.status == "RECEIVED" %} · ✔ received{% endif %}</small></td>
+          <td class="text-center"><span class="qty-badge">{{ i.quantity }}</span></td>
+          <td class="text-end">{{ CURRENCY }} {{ i.unit_price }}</td>
+          <td class="text-end"><b>{{ CURRENCY }} {{ i.line_total }}</b></td>
+        </tr>
+        {% endif %}{% endfor %}{% endif %}{% empty %}
+        <tr><td colspan="5" class="empty-note">No items on this table yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <details class="manual panel mb-3">
+    <summary>➕ Manual POS order / ক্যাশিয়ার থেকে অর্ডার</summary>
+    <form method="post" action="/pos/manual-order/" class="row g-2 manual-grid">{% csrf_token %}
+      <input type="hidden" name="session_id" value="{{ session.id }}">
+      {% for mi in menu_items %}
+      <div class="col-6 col-md-3">
+        <label>{{ mi.name }} — {{ CURRENCY }} {{ mi.price }}</label>
+        <input type="number" name="qty_{{ mi.id }}" min="0" value="0" class="form-control form-control-sm">
+      </div>
+      {% endfor %}
+      <div class="col-12"><button class="btn btn-secondary btn-sm">Add to order / অর্ডারে যোগ করুন</button></div>
+    </form>
+  </details>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="panel mb-3">
+      <h4>💰 Bill summary / বিল</h4>
+      {% if bill %}
+        <div class="sum-row"><span>Bill {{ bill.bill_no }}</span><span class="status-chip st-{{ bill.status }}">{{ bill.get_status_display }}</span></div>
+        <div class="sum-row"><span>Subtotal</span><span>{{ CURRENCY }} {{ bill.subtotal }}</span></div>
+        <div class="sum-row"><span>Discount</span><span>− {{ CURRENCY }} {{ bill.discount }}</span></div>
+        <div class="sum-row"><span>VAT (5%)</span><span>+ {{ CURRENCY }} {{ bill.vat }}</span></div>
+        <div class="sum-row"><span>Service (10%)</span><span>+ {{ CURRENCY }} {{ bill.service_charge }}</span></div>
+        <div class="sum-row total"><span>Grand Total</span><span>{{ CURRENCY }} {{ bill.grand_total }}</span></div>
+        <div class="sum-row paid"><span>Paid</span><span>{{ CURRENCY }} {{ bill.paid_total }}</span></div>
+        <div class="sum-row due"><span>Due</span><span>{{ CURRENCY }} {{ bill.due }}</span></div>
+
+        {% if bill.payments.all %}
+        <h4 class="mt-3">📜 Payments</h4>
+        {% for p in bill.payments.all %}
+        <div class="sum-row" style="font-size:.88rem">
+          <span>{{ p.get_method_display }} {% if p.reference_no %}<small class="text-muted">({{ p.reference_no }})</small>{% endif %}</span>
+          <span><b>{{ CURRENCY }} {{ p.amount }}</b> <small class="text-muted">by {{ p.received_by }}</small></span>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if bill.status != "PAID" and bill.status != "VOID" %}
+        <hr>
+        <h4>💳 Record payment / পেমেন্ট</h4>
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="pay">
+          <div class="method-btns row g-2">
+            <div class="col-6"><input type="radio" name="method" id="m-cash" value="CASH" checked><label for="m-cash">💵 Cash</label></div>
+            <div class="col-6"><input type="radio" name="method" id="m-bk" value="BKASH"><label for="m-bk">📱 bKash</label></div>
+            <div class="col-6"><input type="radio" name="method" id="m-ng" value="NAGAD"><label for="m-ng">📱 Nagad</label></div>
+            <div class="col-6"><input type="radio" name="method" id="m-cd" value="CARD"><label for="m-cd">💳 Card</label></div>
+          </div>
+          <div class="mb-2">
+            <input name="amount" type="number" step="0.01" min="0.01" max="{{ bill.due }}" value="{{ bill.due }}" required class="form-control" placeholder="Amount">
+            <div class="form-text">max due {{ CURRENCY }} {{ bill.due }}</div>
+          </div>
+          <input name="reference_no" class="form-control mb-2" placeholder="TrxID / auth (optional)">
+          <button class="btn btn-success w-100 fw-bold">Record Payment / পেমেন্ট নিন</button>
+        </form>
+        <form method="post" class="mt-2" onsubmit="return confirm('Void this bill? This is audit-logged.')">{% csrf_token %}
+          <input type="hidden" name="action" value="void">
+          <button class="btn btn-outline-danger btn-sm w-100">Void Bill / বাতিল</button>
+        </form>
+        {% endif %}
+
+        <a href="/pos/bill/print/{{ bill.id }}/" class="btn btn-outline-primary w-100 mt-3">🖨️ Print Receipt / রসিদ প্রিন্ট</a>
+      {% else %}
+        <div class="sum-row"><span>Subtotal</span><span>{{ CURRENCY }} {{ totals.subtotal }}</span></div>
+        <div class="sum-row"><span>VAT (5%)</span><span>{{ CURRENCY }} {{ totals.vat }}</span></div>
+        <div class="sum-row"><span>Service (10%)</span><span>{{ CURRENCY }} {{ totals.service_charge }}</span></div>
+        <div class="sum-row total"><span>Grand Total</span><span>{{ CURRENCY }} {{ totals.grand_total }}</span></div>
+        <form method="post" class="mt-3">{% csrf_token %}<input type="hidden" name="action" value="create">
+          <div class="mb-2">
+            <label class="form-label small fw-bold text-muted">Discount / ছাড় (optional)</label>
+            <input name="discount" type="number" step="0.01" min="0" class="form-control" placeholder="0.00">
+          </div>
+          <button class="btn btn-success w-100 fw-bold">Create Bill / বিল তৈরি করুন</button>
+        </form>
+        <div class="form-text mt-2">server-side calculate হবে — VAT 5% + Service 10%</div>
+      {% endif %}
+
+      {% if session.is_active %}
+      <hr>
+      <form method="post" action="/pos/release/{{ session.id }}/"
+            onsubmit="return confirm('Release Table {{ session.table.number }}? / টেবিল খালি করবেন?')">
+        {% csrf_token %}
+        <button class="btn btn-outline-dark w-100 fw-bold">🚪 Release Table / টেবিল খালি করুন</button>
+      </form>
+      <div class="form-text">বিল পরিশোধ বা void হলে টেবিল release হবে; অমূল্য অর্ডার থাকলে আগে বিল নিন।</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

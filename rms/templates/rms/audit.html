@@ -1,0 +1,169 @@
+{% extends "rms/base.html" %}
+{% block title %}Activity Log — {{ RESTAURANT_NAME }}{% endblock %}
+{% block extra_head %}
+<style>
+  .aud-hero{background:linear-gradient(120deg,#065f46,#0e7a5f 55%,#b45309 145%);color:#fff;border-radius:18px;padding:1.2rem 1.6rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.1rem;box-shadow:0 10px 26px rgba(6,95,70,.28)}
+  .aud-hero h2{font-weight:800;margin:0}
+  .aud-hero .sub{opacity:.85;font-size:.9rem}
+  .hero-chips{display:flex;gap:.5rem;flex-wrap:wrap}
+  .hero-chips span{background:rgba(255,255,255,.18);border-radius:999px;padding:.35rem .9rem;font-size:.85rem;font-weight:600}
+  .filter-bar{background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(31,41,55,.07);padding:1rem 1.2rem;margin-bottom:1.1rem}
+  .filter-bar .form-control,.filter-bar .form-select{border-radius:10px}
+  .filter-bar label{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;font-weight:700;color:var(--swad-muted);margin-bottom:.25rem}
+  .quick-range button{border-radius:999px;font-size:.8rem;font-weight:700;padding:.3rem .9rem;border:1.5px solid #e5e7eb;background:#fff;color:var(--swad-green)}
+  .quick-range button:hover{background:var(--swad-green-soft);border-color:var(--swad-green-2)}
+  .panel{background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(31,41,55,.07);padding:1.2rem 1.3rem}
+  .panel h4{font-weight:800;color:var(--swad-green);font-size:1.02rem;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+  .panel h4::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#e5e7eb,transparent)}
+  .panel h4 .hint{font-weight:600;font-size:.78rem;color:var(--swad-muted);flex:none}
+  .alog th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--swad-muted);font-weight:800;border-bottom:2px solid var(--swad-green-soft)}
+  .alog td{vertical-align:middle;padding:.6rem .5rem;font-size:.88rem}
+  .alog tr:hover{background:#f9fafb}
+  .abadge{border-radius:999px;padding:.25rem .7rem;font-weight:700;font-size:.74rem;white-space:nowrap;display:inline-block}
+  .ab-ORDER_CANCELLED,.ab-BILL_VOID{background:#fee2e2;color:#b91c1c}
+  .ab-ORDER_STATUS{background:#dbeafe;color:#1d4ed8}
+  .ab-BILL_DISCOUNT{background:#fef3c7;color:#b45309}
+  .ab-PAYMENT{background:var(--swad-green-soft);color:var(--swad-green)}
+  .ab-SESSION_CLOSED{background:#e0e7ff;color:#4338ca}
+  .ab-MENU_PRICE_CHANGE{background:#fce7f3;color:#be185d}
+  .ab-MENU_ADD,.ab-MENU_UPDATE,.ab-MENU_DELETE,.ab-MENU_TOGGLE{background:#f3e8ff;color:#7e22ce}
+  .ab-TABLE_ADD,.ab-TABLE_UPDATE,.ab-TABLE_DELETE,.ab-TABLE_QR{background:#cffafe;color:#0e7490}
+  .ab-STAFF_ADD,.ab-STAFF_DELETE,.ab-STAFF_MODIFY{background:#ffedd5;color:#c2410c}
+  .ab-RESERVATION{background:#ecfeff;color:#0e7490}
+  .ab-EXPENSE{background:#fee2e2;color:#dc2626}
+  .when{font-weight:600;white-space:nowrap;font-size:.84rem}
+  .when small{display:block;font-weight:400;color:var(--swad-muted);font-size:.74rem}
+  .who{font-weight:700;line-height:1.2}
+  .who small{display:block;font-weight:400;color:var(--swad-muted);font-size:.74rem}
+  .detail{color:#374151;word-break:break-word}
+  .empty-note{text-align:center;color:var(--swad-muted);padding:1.6rem 0}
+  .pg .page-link{border-radius:9px;font-weight:700;font-size:.85rem;color:var(--swad-green)}
+  .pg .page-item.active .page-link{background:var(--swad-green);border-color:var(--swad-green)}
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="aud-hero">
+  <div>
+    <h2>📜 Activity Log</h2>
+    <div class="sub">who did what, when — orders, bills, menu, tables, staff & bookings</div>
+  </div>
+  <div class="hero-chips">
+    <span>🔎 {{ total }} entr{{ total|pluralize:"y,ies" }}</span>
+    <span>👤 {{ users|length }} user{{ users|length|pluralize }}</span>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label>Search</label>
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="detail or username…">
+    </div>
+    <div class="col-md-2">
+      <label>Action</label>
+      <select name="action" class="form-select">
+        <option value="">All actions</option>
+        {% for val, lbl, n in action_choices %}
+        <option value="{{ val }}" {% if f_action == val %}selected{% endif %}>{{ lbl }} ({{ n }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label>User</label>
+      <select name="user" class="form-select">
+        <option value="">Everyone</option>
+        {% for u in users %}
+        <option value="{{ u.pk }}" {% if f_user == u.pk|stringformat:"s" %}selected{% endif %}>{{ u.username }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label>From</label>
+      <input type="date" name="from" value="{{ f_from }}" class="form-control">
+    </div>
+    <div class="col-md-2">
+      <label>To</label>
+      <input type="date" name="to" value="{{ f_to }}" class="form-control">
+    </div>
+    <div class="col-md-1 d-flex gap-2">
+      <button class="btn btn-primary flex-grow-1">Apply</button>
+    </div>
+    <div class="col-12 d-flex gap-2 flex-wrap align-items-center">
+      <span class="small text-muted align-self-center me-1">Quick:</span>
+      <button type="button" onclick="range(0,0)">Today</button>
+      <button type="button" onclick="range(6,0)">Last 7 days</button>
+      <button type="button" onclick="range(29,0)">Last 30 days</button>
+      <a class="btn btn-outline-success btn-sm ms-auto" style="border-radius:10px;font-weight:700"
+         href="?{% if base_qs %}{{ base_qs }}&{% endif %}export=csv">⬇ Export CSV</a>
+      {% if base_qs %}<a class="btn btn-outline-secondary btn-sm" style="border-radius:10px;font-weight:700" href="/manage/audit/">Clear</a>{% endif %}
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <h4>Events <span class="hint">newest first · 50 per page</span></h4>
+  <div class="table-responsive">
+  <table class="table alog mb-0">
+    <tr><th style="width:15%">When</th><th style="width:16%">User</th><th style="width:20%">Action</th><th>Detail</th></tr>
+    {% for l in logs %}
+    <tr>
+      <td class="when">
+        {{ l.created_at|date:"d M Y" }}
+        <small>{{ l.created_at|date:"h:i:s A" }}</small>
+      </td>
+      <td>
+        {% if l.user %}
+        <div class="who">{{ l.user.get_full_name|default:l.user.username }}
+          <small>@{{ l.user.username }}</small>
+        </div>
+        {% else %}
+        <span class="text-muted">—</span>
+        {% endif %}
+      </td>
+      <td><span class="abadge ab-{{ l.action }}">{{ l.get_action_display }}</span></td>
+      <td class="detail">{{ l.detail }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" class="empty-note">No activity matches these filters.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <nav class="d-flex justify-content-between align-items-center mt-3">
+    <span class="small text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <ul class="pagination pagination-sm mb-0 pg">
+      {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?{% if base_qs %}{{ base_qs }}&{% endif %}page={{ page_obj.previous_page_number }}">‹ Prev</a></li>
+      {% endif %}
+      {% for num in page_obj.paginator.page_range %}
+        {% if num == page_obj.number %}
+        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+        {% elif num == 1 or num == page_obj.paginator.num_pages or num == page_obj.number|add:"-1" or num == page_obj.number|add:"1" %}
+        <li class="page-item"><a class="page-link" href="?{% if base_qs %}{{ base_qs }}&{% endif %}page={{ num }}">{{ num }}</a></li>
+        {% elif num == page_obj.number|add:"-2" or num == page_obj.number|add:"2" %}
+        <li class="page-item disabled"><span class="page-link">…</span></li>
+        {% endif %}
+      {% endfor %}
+      {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?{% if base_qs %}{{ base_qs }}&{% endif %}page={{ page_obj.next_page_number }}">Next ›</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+function range(back, fwd){
+  const pad = n => String(n).padStart(2,"0");
+  const d = n => { const x = new Date(); x.setDate(x.getDate()+n); return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate()); };
+  const u = new URL(window.location);
+  u.searchParams.set("from", d(-back));
+  u.searchParams.set("to", d(fwd));
+  window.location = u;
+}
+</script>
+{% endblock %}

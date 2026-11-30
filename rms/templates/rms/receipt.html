@@ -1,0 +1,22 @@
+{% extends "rms/base.html" %}
+{% block content %}
+<div class="thermal">
+  <h3 class="text-center">{{ RESTAURANT_NAME }}</h3>
+  <p class="text-center">Bill {{ bill.bill_no }} · Table {{ bill.session.table.number }}<br>{{ bill.created_at }}</p>
+  <hr>
+  {% for o in bill.session.orders.all %}{% if o.status != "CANCELLED" %}{% for i in o.items.all %}
+  <div class="d-flex justify-content-between"><span>{{ i.quantity }} × {{ i.menu_item.name }}</span><span>{{ i.line_total }}</span></div>
+  {% endfor %}{% endif %}{% endfor %}
+  <hr>
+  <div class="d-flex justify-content-between"><span>Subtotal</span><span>{{ bill.subtotal }}</span></div>
+  <div class="d-flex justify-content-between"><span>Discount</span><span>{{ bill.discount }}</span></div>
+  <div class="d-flex justify-content-between"><span>VAT</span><span>{{ bill.vat }}</span></div>
+  <div class="d-flex justify-content-between"><span>Service charge</span><span>{{ bill.service_charge }}</span></div>
+  <div class="d-flex justify-content-between"><b>Grand Total</b><b>{{ CURRENCY }} {{ bill.grand_total }}</b></div>
+  <hr>
+  {% for p in bill.payments.all %}<div class="d-flex justify-content-between"><span>{{ p.method }}</span><span>{{ p.amount }}</span></div>{% endfor %}
+  <p class="text-center">Thank you! / ধন্যবাদ!</p>
+</div>
+<button class="btn btn-primary no-print" onclick="window.print()">Print / প্রিন্ট</button>
+<a href="/pos/" class="btn btn-secondary no-print">Back to POS</a>
+{% endblock %}

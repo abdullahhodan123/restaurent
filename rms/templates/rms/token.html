@@ -1,0 +1,17 @@
+{% extends "rms/base.html" %}
+{% block content %}
+<div class="token">
+  <h3 class="text-center">{{ RESTAURANT_NAME_BN }} {{ RESTAURANT_NAME }}</h3>
+  <p class="text-center"><b>KITCHEN TOKEN / কিচেন টোকেন</b><br>
+  Order {{ order.order_no }} · Table {{ order.session.table.number }}<br>
+  {{ order.created_at|date:"d M Y, H:i" }} · {{ order.status }}</p>
+  <hr>
+  {% for i in order.items.all %}<div class="d-flex justify-content-between"><span>{{ i.quantity }} × {{ i.menu_item.name }}{% if i.note %} ({{ i.note }}){% endif %}</span><span>{{ i.line_total }}</span></div>{% endfor %}
+  <hr>
+  <div class="d-flex justify-content-between"><b>Subtotal</b><b>{{ CURRENCY }} {{ order.subtotal }}</b></div>
+  {% if order.note %}<p>Note: {{ order.note }}</p>{% endif %}
+  <p class="text-center">Thank you! / ধন্যবাদ!</p>
+</div>
+<p class="text-center mt-3 no-print"><button class="btn btn-primary" onclick="window.print()">🖨️ Print Token / টোকেন প্রিন্ট</button>
+<a href="/order/{{ order.order_no }}/status/" class="btn btn-secondary">Order Status / অর্ডারের অবস্থা</a></p>
+{% endblock %}

@@ -1,0 +1,223 @@
+{% extends "rms/base.html" %}
+{% block content %}
+<style>
+  .panel{background:#fff;border:1.5px solid #e5e7eb;border-radius:16px;padding:1.15rem 1.3rem;box-shadow:0 6px 18px rgba(6,95,70,.06)}
+  .panel h4{font-weight:800;color:var(--swad-green);font-size:1.02rem;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+  .panel h4::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--swad-gold-2),transparent);border-radius:2px}
+  .menu-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.8rem;margin-bottom:1.1rem}
+  .menu-head h2{font-weight:800;color:var(--swad-green);margin:0}
+  .menu-head .count{background:var(--swad-green-soft);color:var(--swad-green);border-radius:999px;padding:.3rem .9rem;font-weight:700;font-size:.85rem}
+  .fgrid input,.fgrid select,.fgrid textarea{border-radius:10px;border:1.5px solid #e5e7eb;padding:.55rem .75rem;font-size:.92rem;width:100%}
+  .fgrid textarea{min-height:70px;resize:vertical}
+  .fgrid input:focus,.fgrid select:focus,.fgrid textarea:focus{border-color:var(--swad-green-2);box-shadow:0 0 0 .2rem rgba(14,122,95,.13);outline:none}
+  .fgrid label{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--swad-muted);margin-bottom:.25rem;display:block}
+  .fgrid .err{color:#dc2626;font-size:.78rem;margin-top:.2rem}
+  .btn-save{background:linear-gradient(135deg,var(--swad-green-2),var(--swad-green));border:none;color:#fff;font-weight:700;border-radius:10px}
+  .btn-save:hover{filter:brightness(1.08);color:#fff}
+  .btn-plain{border-radius:10px;font-weight:700}
+  .menu-table th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--swad-muted);font-weight:700;border-bottom:2px solid var(--swad-green-soft)}
+  .menu-table td{vertical-align:middle;padding:.6rem .5rem}
+  .menu-table tr:hover{background:#f9fafb}
+  .thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;background:#d1fae5;flex:none}
+  .thumb-empty{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:#d1fae5;font-size:1.1rem;flex:none}
+  .iname{font-weight:700;line-height:1.2}
+  .ibn{font-size:.78rem;color:var(--swad-muted)}
+  .badge-on{background:var(--swad-green-soft);color:var(--swad-green);border-radius:999px;padding:.25rem .7rem;font-weight:700;font-size:.76rem;white-space:nowrap}
+  .badge-off{background:#fee2e2;color:#b91c1c;border-radius:999px;padding:.25rem .7rem;font-weight:700;font-size:.76rem;white-space:nowrap}
+  .badge-veg{background:#ecfdf5;color:#16a34a;border:1px solid #bbf7d0;border-radius:999px;padding:.15rem .55rem;font-weight:700;font-size:.72rem}
+  .badge-nonveg{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:999px;padding:.15rem .55rem;font-weight:700;font-size:.72rem}
+  .btn-sm2{border-radius:9px;font-size:.8rem;font-weight:700;padding:.35rem .75rem}
+  .edit-banner{background:linear-gradient(135deg,var(--swad-gold-2),var(--swad-gold));color:#fff;border-radius:12px;padding:.6rem .9rem;font-weight:700;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.8rem}
+  .edit-banner a{color:#fff;text-decoration:underline;font-weight:700}
+  .img-preview{width:64px;height:64px;border-radius:10px;object-fit:cover;border:1.5px solid #e5e7eb}
+  .hint{font-size:.8rem;color:var(--swad-muted);margin-top:.5rem}
+  .search-mini{border-radius:999px;border:1.5px solid #e5e7eb;padding:.45rem 1rem;font-size:.9rem;width:100%}
+  .search-mini:focus{border-color:var(--swad-green-2);outline:none}
+  .price{font-weight:800;color:var(--swad-gold);white-space:nowrap}
+</style>
+
+<div class="menu-head">
+  <h2>Manage Menu</h2>
+  <span class="count">{{ items|length }} item{{ items|length|pluralize }}</span>
+</div>
+
+<div class="row g-3">
+  {# ---------------- left: add / edit form ---------------- #}
+  <div class="col-lg-4">
+    <div class="panel mb-3">
+      {% if edit_item %}
+      <div class="edit-banner">
+        <span>✏️ Editing: {{ edit_item.name }}</span>
+        <a href="/manage/menu/">Cancel</a>
+      </div>
+      <h4>Update item</h4>
+      {% else %}
+      <h4>➕ Add item</h4>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" class="row g-2 fgrid">
+        {% csrf_token %}
+        {% if edit_item %}
+        <input type="hidden" name="action" value="update">
+        <input type="hidden" name="item_id" value="{{ edit_item.pk }}">
+        {% else %}
+        <input type="hidden" name="action" value="add">
+        {% endif %}
+
+        {% if form.non_field_errors %}<div class="col-12"><div class="err">{{ form.non_field_errors }}</div></div>{% endif %}
+
+        <div class="col-12">
+          <label>Name (English) *</label>
+          {{ form.name }}
+          {% for e in form.name.errors %}<div class="err">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-12">
+          <label>Name (Bengali)</label>
+          {{ form.name_bn }}
+          {% for e in form.name_bn.errors %}<div class="err">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-7">
+          <label>Category *</label>
+          {{ form.category }}
+          {% for e in form.category.errors %}<div class="err">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-5">
+          <label>Price ({{ CURRENCY }}) *</label>
+          {{ form.price }}
+          {% for e in form.price.errors %}<div class="err">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-12">
+          <label>Description</label>
+          {{ form.description }}
+          {% for e in form.description.errors %}<div class="err">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-7">
+          <label>Photo</label>
+          {{ form.image }}
+          {% for e in form.image.errors %}<div class="err">{{ e }}</div>{% endfor %}
+          {% if edit_item and edit_item.image %}
+          <div class="d-flex align-items-center gap-2 mt-1">
+            <img src="{{ edit_item.image.url }}" class="img-preview" alt="">
+            <span class="hint mt-0">Leave blank to keep the current photo.</span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="col-5">
+          <label>Prep time (min)</label>
+          {{ form.prep_time_min }}
+          {% for e in form.prep_time_min.errors %}<div class="err">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-12 d-flex gap-4">
+          <div class="form-check">
+            {{ form.is_available }} <label class="form-check-label small fw-bold" for="{{ form.is_available.id_for_label }}">Available</label>
+          </div>
+          <div class="form-check">
+            {{ form.is_veg }} <label class="form-check-label small fw-bold" for="{{ form.is_veg.id_for_label }}">🌱 Veg</label>
+          </div>
+        </div>
+        <div class="col-12 d-flex gap-2 mt-1">
+          <button class="btn btn-save flex-grow-1">{% if edit_item %}Save changes{% else %}Add item{% endif %}</button>
+          {% if edit_item %}<a href="/manage/menu/" class="btn btn-outline-secondary btn-plain">Cancel</a>{% endif %}
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h4>🗂️ Add category</h4>
+      <form method="post" class="row g-2 fgrid">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="new_category">
+        <div class="col-12">
+          <label>Name (English) *</label>
+          {{ cat_form.name }}
+          {% for e in cat_form.name.errors %}<div class="err">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-7">
+          <label>Name (Bengali)</label>
+          {{ cat_form.name_bn }}
+        </div>
+        <div class="col-5">
+          <label>Display order</label>
+          {{ cat_form.display_order }}
+        </div>
+        <div class="col-12 d-flex gap-2">
+          <button class="btn btn-save flex-grow-1">Add category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {# ---------------- right: item list ---------------- #}
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h4 class="mb-0" style="flex:none">🍴 Items</h4>
+        <input class="search-mini" style="max-width:240px" id="item-search" placeholder="Filter items…" autocomplete="off">
+      </div>
+      <div class="table-responsive">
+      <table class="table menu-table mb-0">
+        <tr>
+          <th>Item</th><th>Category</th><th>Price</th><th>Prep</th><th>Status</th><th class="text-end">Actions</th>
+        </tr>
+        {% for i in items %}
+        <tr data-search="{{ i.name }} {{ i.category.name }}">
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if i.image %}<img src="{{ i.image.url }}" class="thumb" alt="" loading="lazy">
+              {% else %}<div class="thumb-empty">🍽️</div>{% endif %}
+              <div>
+                <div class="iname">{{ i.name }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="small">{{ i.category.name }}</td>
+          <td class="price">{{ CURRENCY }} {{ i.price }}</td>
+          <td class="small text-muted">{{ i.prep_time_min }}m</td>
+          <td>
+            <div class="d-flex flex-column gap-1 align-items-start">
+              {% if i.is_available %}<span class="badge-on">● Available</span>
+              {% else %}<span class="badge-off">● Hidden</span>{% endif %}
+              <span class="{% if i.is_veg %}badge-veg{% else %}badge-nonveg{% endif %}">{% if i.is_veg %}🌱 Veg{% else %}🍗 Non-veg{% endif %}</span>
+            </div>
+          </td>
+          <td class="text-end">
+            <a href="?edit={{ i.pk }}" class="btn btn-outline-primary btn-sm2" title="Edit">✏️ Edit</a>
+            <form method="post" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="toggle">
+              <input type="hidden" name="item_id" value="{{ i.pk }}">
+              {% if i.is_available %}
+              <button class="btn btn-outline-warning btn-sm2" title="Hide from guest menu">Hide</button>
+              {% else %}
+              <button class="btn btn-outline-success btn-sm2" title="Show on guest menu">Show</button>
+              {% endif %}
+            </form>
+            <form method="post" class="d-inline"
+                  onsubmit="return confirm('Delete “{{ i.name|escapejs }}”? This cannot be undone.')">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="item_id" value="{{ i.pk }}">
+              <button class="btn btn-outline-danger btn-sm2" title="Delete">🗑</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No items yet — add the first one on the left.</td></tr>
+        {% endfor %}
+      </table>
+      </div>
+      <div class="hint">Items with past orders can't be deleted (price snapshot) — use <b>Hide</b> instead.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const si = document.getElementById("item-search");
+if(si) si.addEventListener("input", ()=>{
+  const q = si.value.trim().toLowerCase();
+  document.querySelectorAll(".menu-table tbody tr[data-search]").forEach(tr=>{
+    tr.classList.toggle("d-none", q && !tr.dataset.search.toLowerCase().includes(q));
+  });
+});
+</script>
+{% endblock %}

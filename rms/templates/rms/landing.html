@@ -1,0 +1,52 @@
+{% extends "rms/base.html" %}
+{% load static %}
+{% block extra_head %}
+<style>
+  .hero{background:linear-gradient(135deg,var(--swad-green) 0%,#0e7a5f 55%,#b45309 130%);color:#fff;border-radius:22px;padding:3.2rem 2rem;text-align:center;margin-bottom:2rem;position:relative;overflow:hidden}
+  .hero::before{content:"🍛";position:absolute;font-size:12rem;opacity:.08;right:-2rem;top:-2rem;transform:rotate(15deg)}
+  .hero h1{font-weight:800;font-size:2.4rem}
+  .hero .lead{opacity:.9;max-width:640px;margin:0 auto 1.5rem}
+  .hero .btn{font-weight:700;padding:.7rem 1.6rem;border-radius:999px}
+  .feature{background:#fff;border-radius:16px;padding:1.4rem;height:100%;box-shadow:0 4px 14px rgba(31,41,55,.07);text-align:center}
+  .feature .icon{font-size:2.2rem}
+  .feature h5{font-weight:700;color:var(--swad-green);margin:.6rem 0 .3rem}
+  .feature p{color:var(--swad-muted);font-size:.92rem;margin:0}
+  .dish-strip{display:flex;gap:1rem;overflow-x:auto;padding-bottom:.5rem}
+  .dish-strip img{width:180px;height:130px;object-fit:cover;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.15);flex:0 0 auto}
+  .dish-strip .cap{position:relative}
+  .dish-strip .cap span{position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,.65);color:#fff;font-size:.75rem;padding:.15rem .55rem;border-radius:999px}
+</style>
+{% endblock %}
+{% block content %}
+<div class="hero">
+  <img src="{% static 'rms/logo.png' %}" alt="{{ RESTAURANT_NAME }}" style="width:110px;height:110px;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,.3);background:#fff;padding:4px">
+  <h1>{{ RESTAURANT_NAME_BN }} {{ RESTAURANT_NAME }}</h1>
+  <p class="lead">Authentic Bangladeshi flavors, fresh every day. Scan your table QR to browse the menu and order — no login needed.<br>
+  <span class="small">স্বাদঘরে স্বাদের ঠিকানা — টেবিলের QR স্ক্যান করে মেনু দেখে অর্ডার করুন।</span></p>
+  <a href="/menu/" class="btn btn-warning me-2">🍴 View Menu / মেনু দেখুন</a>
+  <a href="/login/" class="btn btn-outline-light">Staff Login / স্টাফ লগইন</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="feature"><div class="icon">📱</div><h5>Scan & Order</h5><p>QR scan করে সরাসরি ফোন থেকে অর্ডার</p></div></div>
+  <div class="col-md-3"><div class="feature"><div class="icon">👨‍🍳</div><h5>Fresh Kitchen</h5><p>অর্ডারের পর সরাসরি রান্নাঘরে</p></div></div>
+  <div class="col-md-3"><div class="feature"><div class="icon">⚡</div><h5>Fast Service</h5><p>দ্রুত খাবার, দ্রুত সার্ভিস</p></div></div>
+  <div class="col-md-3"><div class="feature"><div class="icon">💳</div><h5>Easy Payment</h5><p>Cash / bKash / Nagad — সহজ পেমেন্ট</p></div></div>
+</div>
+
+{% if items %}
+<h3 class="cat-title">Popular / জনপ্রিয় খাবার</h3>
+<div class="dish-strip mb-4">
+  {% for item in items %}
+  <div class="cap">
+    {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}">{% endif %}
+    <span>{{ item.name }} · {{ CURRENCY }} {{ item.price }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="text-center mt-3 mb-4">
+  <a href="/menu/" class="btn btn-primary btn-lg px-5 rounded-pill">See full menu → পুরো মেনু</a>
+</div>
+{% endblock %}

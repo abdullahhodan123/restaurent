@@ -1,0 +1,125 @@
+{% extends "rms/base.html" %}
+{% block title %}Waiter — {{ RESTAURANT_NAME }}{% endblock %}
+{% block extra_head %}
+<style>
+  .w-hero{background:linear-gradient(120deg,#1d4ed8,#2563eb 55%,#0ea5e9 140%);color:#fff;border-radius:18px;padding:1.3rem 1.7rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.1rem;box-shadow:0 10px 26px rgba(37,99,235,.3)}
+  .w-hero h2{font-weight:800;margin:0}
+  .w-hero .sub{opacity:.85;font-size:.9rem}
+  .hero-chips{display:flex;gap:.5rem;flex-wrap:wrap}
+  .hero-chips span{background:rgba(255,255,255,.18);border-radius:999px;padding:.35rem .9rem;font-size:.85rem;font-weight:600}
+  .hero-chips span.hot{background:#ef4444;animation:blink 1.3s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.55}}
+  .panel{background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(31,41,55,.07);padding:1.2rem 1.3rem;height:100%}
+  .panel h4{font-weight:800;color:var(--swad-green);font-size:1.02rem;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+  .panel h4::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#e5e7eb,transparent)}
+  .call-card{background:linear-gradient(90deg,#fffbeb,#fef3c7);border:1.5px solid #fcd34d;border-radius:14px;padding:.85rem 1rem;display:flex;justify-content:space-between;align-items:center;gap:.7rem;margin-bottom:.6rem;animation:pulse 1.7s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.3)}50%{box-shadow:0 0 0 7px rgba(245,158,11,0)}}
+  .call-card .who{font-weight:800;color:#92400e}
+  .call-card .what{font-size:.88rem;color:#b45309}
+  .call-card .ago{font-size:.75rem;color:#a16207}
+  .serve-card{border:1.5px solid #bbf7d0;border-left:5px solid #10b981;border-radius:14px;padding:.85rem 1rem;background:#f0fdf4;margin-bottom:.65rem;display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap}
+  .serve-card .tno{font-weight:800;color:#166534;font-size:1.05rem}
+  .serve-card .ono{font-size:.75rem;color:#15803d;font-weight:600}
+  .serve-card .items{font-size:.86rem;color:#3f6212;width:100%}
+  .serve-card .items b{color:#166534}
+  .btn-serve{background:linear-gradient(135deg,#10b981,#059669);border:none;color:#fff;font-weight:800;border-radius:10px;padding:.5rem 1.1rem}
+  .btn-serve:hover{filter:brightness(1.08);color:#fff}
+  .wtable{border-radius:14px;padding:.85rem .5rem;text-align:center;font-weight:700;background:#f0fdf4;border:2px solid #bbf7d0;color:#166534;transition:.15s;height:100%}
+  .wtable:hover{transform:translateY(-3px);box-shadow:0 6px 14px rgba(0,0,0,.08)}
+  .wtable small{display:block;font-weight:600;font-size:.7rem;opacity:.8;margin-top:.2rem}
+  .wtable .live{display:inline-block;background:#fff;border-radius:999px;font-size:.68rem;padding:.1rem .55rem;margin-top:.35rem;font-weight:800;color:#b45309;border:1px solid #fcd34d}
+  .wtable.occupied{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+  .wtable.reserved{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+  .legend{display:flex;gap:1rem;font-size:.78rem;color:var(--swad-muted);margin-top:.7rem}
+  .legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:.3rem}
+  .empty-note{text-align:center;color:var(--swad-muted);padding:1.5rem 0}
+  .empty-note .big{font-size:1.9rem;display:block;margin-bottom:.3rem}
+  .count-badge{background:var(--swad-green);color:#fff;border-radius:999px;font-size:.78rem;font-weight:800;padding:.15rem .6rem;flex:none}
+  .count-badge.warn{background:#f59e0b}
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="w-hero">
+  <div>
+    <h2>🙋 Waiter — Floor</h2>
+    <div class="sub">{{ RESTAURANT_NAME }} · tables, calls & ready orders</div>
+  </div>
+  <div class="hero-chips">
+    <span class="{% if calls_count %}hot{% endif %}">📣 {{ calls_count }} call{{ calls_count|pluralize }}</span>
+    <span>🍽️ {{ ready_count }} ready</span>
+    <span>🪑 {{ occupied }}/{{ tables|length }} occupied</span>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="panel mb-3">
+      <h4>📣 Staff calls
+        <span class="count-badge {% if calls_count %}warn{% endif %}">{{ calls_count }}</span></h4>
+      {% for c in calls %}
+      <div class="call-card">
+        <div>
+          <div class="who">🪑 Table {{ c.table.number }}</div>
+          <div class="what">{{ c.get_type_display }}</div>
+          <div class="ago">🕐 {{ c.created_at|timesince }} ago</div>
+        </div>
+        <form method="post">{% csrf_token %}
+          <button name="resolve_call" value="{{ c.id }}" class="btn btn-sm btn-success fw-bold">✔ Resolved</button>
+        </form>
+      </div>
+      {% empty %}
+      <div class="empty-note"><span class="big">😌</span>No pending calls<br><small>Nothing needs attention</small></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="panel mb-3">
+      <h4>🍽️ Ready to serve
+        <span class="count-badge">{{ ready_count }}</span></h4>
+      {% for o in ready %}
+      <div class="serve-card">
+        <div>
+          <span class="tno">Table {{ o.session.table.number }}</span>
+          <span class="ono">· {{ o.order_no }} · {{ o.created_at|time:"H:i" }}</span>
+        </div>
+        <form method="post" action="/waiter/order/{{ o.id }}/serve/">{% csrf_token %}
+          <button class="btn-serve">✓ Mark Served</button>
+        </form>
+        <div class="items">
+          {% for i in o.items.all %}<b>{{ i.quantity }}×</b> {{ i.menu_item.name }}{% if not forloop.last %} · {% endif %}{% endfor %}
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty-note"><span class="big">⏳</span>Nothing ready right now<br><small>It will appear here once the kitchen marks it ready (auto-refresh)</small></div>
+      {% endfor %}
+      {% if ready_count %}<div class="small text-muted">↻ Reload the page to refresh</div>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h4>🪑 Table floor
+    <span class="count-badge" style="flex:none">{{ occupied }}/{{ tables|length }} occupied</span></h4>
+  <div class="row g-2">
+    {% for t in tables %}
+    <div class="col-4 col-md-2 col-lg-1">
+      <div class="wtable {% if t.status == 'OCCUPIED' %}occupied{% elif t.status == 'RESERVED' %}reserved{% endif %}">
+        T{{ t.number }}
+        <small>{{ t.seats }} seats</small>
+        {% if t.live %}<span class="live">🔥 {{ t.order_count }} ord</span>
+        {% else %}<small>{{ t.get_status_display }}</small>{% endif %}
+      </div>
+    </div>
+    {% empty %}<div class="empty-note">No tables yet.</div>{% endfor %}
+  </div>
+  <div class="legend">
+    <span><i style="background:#bbf7d0;border:1px solid #16a34a"></i>Free</span>
+    <span><i style="background:#f59e0b"></i>Occupied</span>
+    <span><i style="background:#ef4444"></i>Reserved</span>
+    <span>🔥 = active orders</span>
+  </div>
+</div>
+
+{% endblock %}

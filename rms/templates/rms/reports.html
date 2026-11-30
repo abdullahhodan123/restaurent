@@ -1,0 +1,197 @@
+{% extends "rms/base.html" %}
+{% block title %}Reports — {{ RESTAURANT_NAME }}{% endblock %}
+{% block extra_head %}
+<style>
+  .rep-hero{background:linear-gradient(120deg,#065f46,#0e7a5f 55%,#b45309 145%);color:#fff;border-radius:18px;padding:1.3rem 1.7rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.1rem;box-shadow:0 10px 26px rgba(6,95,70,.28)}
+  .rep-hero h2{font-weight:800;margin:0}
+  .rep-hero .sub{opacity:.85;font-size:.9rem}
+  .hero-chips{display:flex;gap:.5rem;flex-wrap:wrap}
+  .hero-chips span{background:rgba(255,255,255,.18);border-radius:999px;padding:.35rem .9rem;font-size:.85rem;font-weight:600}
+  .filter-bar{background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(31,41,55,.07);padding:1rem 1.2rem;margin-bottom:1.1rem}
+  .filter-bar .form-control,.filter-bar .form-select{border-radius:10px}
+  .quick-range button{border-radius:999px;font-size:.8rem;font-weight:700;padding:.3rem .9rem;border:1.5px solid #e5e7eb;background:#fff;color:var(--swad-green)}
+  .quick-range button:hover{background:var(--swad-green-soft);border-color:var(--swad-green-2)}
+  .kpi{background:#fff;border-radius:16px;padding:1.05rem 1.2rem;box-shadow:0 4px 16px rgba(31,41,55,.07);position:relative;overflow:hidden;height:100%}
+  .kpi::after{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--swad-green-2)}
+  .kpi.gold::after{background:var(--swad-gold-2)} .kpi.red::after{background:#ef4444} .kpi.blue::after{background:#3b82f6}
+  .kpi .lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--swad-muted);font-weight:700}
+  .kpi .val{font-size:1.6rem;font-weight:800;color:var(--swad-green);line-height:1.25}
+  .kpi.gold .val{color:var(--swad-gold)} .kpi.blue .val{color:#2563eb} .kpi.red .val{color:#dc2626}
+  .kpi .foot{font-size:.78rem;color:var(--swad-muted)}
+  .panel{background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(31,41,55,.07);padding:1.2rem 1.3rem;height:100%;margin-bottom:1.1rem}
+  .panel h4{font-weight:800;color:var(--swad-green);font-size:1.02rem;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+  .panel h4::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#e5e7eb,transparent)}
+  .panel h4 .hint{font-weight:600;font-size:.78rem;color:var(--swad-muted);flex:none}
+  .share-bar{background:#f3f4f6;border-radius:999px;height:9px;overflow:hidden;min-width:90px}
+  .share-bar i{display:block;height:100%;background:linear-gradient(90deg,#10b981,#065f46);border-radius:999px}
+  .share-bar.gold i{background:linear-gradient(90deg,#fbbf24,#d97706)}
+  .rank{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--swad-green-soft);color:var(--swad-green);font-weight:800;font-size:.8rem;margin-right:.5rem}
+  .rank.r1{background:#fef3c7;color:#b45309} .rank.r2{background:#e5e7eb;color:#374151} .rank.r3{background:#ffedd5;color:#c2410c}
+  .method-chip{display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;padding:.3rem .85rem;font-weight:700;font-size:.85rem;background:var(--swad-green-soft);color:var(--swad-green);margin:.15rem .3rem .15rem 0}
+  .drawer-note{background:linear-gradient(90deg,#fffbeb,#fef3c7);border:1.5px solid #fcd34d;border-radius:14px;padding:.9rem 1.1rem;color:#92400e;font-size:.92rem}
+  .drawer-note b{font-size:1.15rem;color:#78350f}
+  .export-btns .btn{border-radius:10px;font-weight:700;font-size:.87rem}
+  .tbl-head{background:#f9fafb;color:var(--swad-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;font-weight:800}
+  .empty-note{text-align:center;color:var(--swad-muted);padding:1.4rem 0}
+  .profit-neg{color:#dc2626!important} .profit-pos{color:#16a34a!important}
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="rep-hero">
+  <div>
+    <h2>📊 Reports</h2>
+    <div class="sub">{{ RESTAURANT_NAME }} · sales, items & cash drawer</div>
+  </div>
+  <div class="hero-chips">
+    <span>📅 {{ start|date:"d M Y" }} → {{ end|date:"d M Y" }}</span>
+    <span>🧾 {{ bill_count }} bills</span>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-bold text-muted mb-1">From</label>
+      <input type="date" name="from" value="{{ start|date:'Y-m-d' }}" class="form-control">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-bold text-muted mb-1">To</label>
+      <input type="date" name="to" value="{{ end|date:'Y-m-d' }}" class="form-control">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-bold text-muted mb-1">Opening cash</label>
+      <input type="number" step="0.01" name="opening_cash" value="{{ opening }}" class="form-control" placeholder="0.00">
+    </div>
+    <div class="col-6 col-md-3 d-flex gap-2 export-btns">
+      <button class="btn btn-primary flex-grow-1">Apply</button>
+      <a class="btn btn-outline-success" title="Export CSV" href="?from={{ start|date:'Y-m-d' }}&to={{ end|date:'Y-m-d' }}&export=csv">⬇ CSV</a>
+      <a class="btn btn-outline-danger" title="Export PDF" href="?from={{ start|date:'Y-m-d' }}&to={{ end|date:'Y-m-d' }}&export=pdf">⬇ PDF</a>
+    </div>
+    <div class="col-12 quick-range d-flex gap-2 flex-wrap">
+      <span class="small text-muted align-self-center me-1">Quick:</span>
+      <button type="button" onclick="range(0,0)">Today</button>
+      <button type="button" onclick="range(6,0)">Last 7 days</button>
+      <button type="button" onclick="range(29,0)">Last 30 days</button>
+      <button type="button" onclick="range(0,6)">Next 7 days</button>
+    </div>
+  </form>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="kpi">
+    <div class="lbl">Total Sales</div>
+    <div class="val">{{ CURRENCY }} {{ sales_total|floatformat:2 }}</div>
+    <div class="foot">🧾 paid bills only</div>
+  </div></div>
+  <div class="col-6 col-lg-3"><div class="kpi blue">
+    <div class="lbl">Bills · Avg</div>
+    <div class="val">{{ bill_count }}</div>
+    <div class="foot">avg {{ CURRENCY }} {{ avg_bill|floatformat:2 }} per bill</div>
+  </div></div>
+  <div class="col-6 col-lg-3"><div class="kpi gold">
+    <div class="lbl">Expenses</div>
+    <div class="val">{{ CURRENCY }} {{ expense_total|floatformat:2 }}</div>
+    <div class="foot">bazaar in this range</div>
+  </div></div>
+  <div class="col-6 col-lg-3"><div class="kpi {% if profit < 0 %}red{% endif %}">
+    <div class="lbl">Profit / Loss</div>
+    <div class="val {% if profit < 0 %}profit-neg{% else %}profit-pos{% endif %}">{{ CURRENCY }} {{ profit|floatformat:2 }}</div>
+    <div class="foot">sales − expenses</div>
+  </div></div>
+</div>
+
+<div class="drawer-note mb-3">
+  💰 <b>Cash drawer closing (expected):</b>
+  opening {{ CURRENCY }} {{ opening|floatformat:2 }} + cash sales − expenses =
+  <b>{{ CURRENCY }} {{ drawer_expected|floatformat:2 }}</b>
+  <span class="d-block small mt-1">Count the drawer and compare.</span>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="panel">
+      <h4>🏆 Item-wise <span class="hint">top by revenue</span></h4>
+      {% if item_rows %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="tbl-head"><tr><th>#</th><th>Item</th><th class="text-center">Qty</th><th class="text-end">Revenue</th><th style="width:26%">Share</th></tr></thead>
+          <tbody>
+          {% for name, r in item_rows %}
+          <tr>
+            <td><span class="rank {% if forloop.counter == 1 %}r1{% elif forloop.counter == 2 %}r2{% elif forloop.counter == 3 %}r3{% endif %}">{{ forloop.counter }}</span></td>
+            <td><b>{{ name }}</b></td>
+            <td class="text-center">{{ r.qty }}</td>
+            <td class="text-end"><b>{{ CURRENCY }} {{ r.revenue|floatformat:2 }}</b></td>
+            <td><div class="share-bar"><i style="width:{% widthratio r.revenue sales_total 100 %}%"></i></div></td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<div class="empty-note">No paid bills in this range.</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="panel">
+      <h4>📂 Category-wise</h4>
+      {% if cat_rows %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="tbl-head"><tr><th>Category</th><th class="text-center">Qty</th><th class="text-end">Revenue</th></tr></thead>
+          <tbody>
+          {% for name, r in cat_rows %}
+          <tr><td><b>{{ name }}</b></td><td class="text-center">{{ r.qty }}</td>
+              <td class="text-end"><b>{{ CURRENCY }} {{ r.revenue|floatformat:2 }}</b></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<div class="empty-note">—</div>{% endif %}
+    </div>
+
+    <div class="panel">
+      <h4>💳 Payment methods</h4>
+      {% if method_rows %}
+        {% for r in method_rows %}
+        <span class="method-chip">{{ r.method }} · <b>{{ CURRENCY }} {{ r.total|floatformat:2 }}</b></span>
+        {% endfor %}
+      {% else %}<div class="empty-note">No payments in range.</div>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h4>🧑‍💼 Cashier-wise</h4>
+  {% if cashier_rows %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="tbl-head"><tr><th>Cashier</th><th class="text-center">Payments</th><th class="text-end">Total</th></tr></thead>
+      <tbody>
+      {% for r in cashier_rows %}
+      <tr><td><b>{{ r.received_by__username }}</b></td>
+          <td class="text-center">{{ r.count }}</td>
+          <td class="text-end"><b>{{ CURRENCY }} {{ r.total|floatformat:2 }}</b></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<div class="empty-note">No payments in range.</div>{% endif %}
+</div>
+
+<p class="text-muted small">Reports count only Paid bills and non-cancelled orders.</p>
+
+{% endblock %}
+{% block scripts %}
+<script>
+function range(back, fwd){
+  const pad = n => String(n).padStart(2,"0");
+  const d = n => { const x = new Date(); x.setDate(x.getDate()+n); return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate()); };
+  const u = new URL(window.location);
+  u.searchParams.set("from", d(-back));
+  u.searchParams.set("to", d(fwd));
+  window.location = u;
+}
+</script>
+{% endblock %}

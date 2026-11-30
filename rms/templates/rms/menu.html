@@ -1,0 +1,423 @@
+{% extends "rms/base.html" %}
+{% block extra_head %}
+<style>
+  html{scroll-behavior:smooth}
+  .menu-hero{background:linear-gradient(135deg,var(--swad-green) 0%,var(--swad-green-2) 65%,var(--swad-gold) 165%);color:#fff;border-radius:20px;padding:1.6rem 1.5rem;margin-bottom:1rem;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(6,95,70,.25)}
+  .menu-hero::before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;border:1px solid rgba(255,255,255,.14);right:-90px;top:-160px}
+  .menu-hero::after{content:"🍽️";position:absolute;right:-10px;bottom:-24px;font-size:7rem;opacity:.12;transform:rotate(-12deg)}
+  .menu-hero h2{font-weight:800;margin:0;letter-spacing:-.01em}
+  .menu-hero p{font-size:.93rem}
+  .menu-hero .table-pill{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:.35rem 1rem;font-weight:700;backdrop-filter:blur(4px)}
+  .quick-actions form{width:100%}
+  .quick-actions .btn{border-radius:999px;font-weight:600;padding:.5rem 1.1rem}
+
+  .search-bar .form-control{border-radius:999px;padding-left:1.2rem;box-shadow:none;border-color:#e7dcc8;background:#fff}
+  .search-bar .form-control:focus{border-color:var(--swad-green-2);box-shadow:0 0 0 .18rem rgba(14,122,95,.15)}
+  .search-wrap{position:relative}
+  .search-wrap .search-ico{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--swad-muted);pointer-events:none}
+  .chip-toggle{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.45rem 1rem;border:1px solid #e7dcc8;background:#fff;color:var(--swad-green);font-weight:600;font-size:.9rem;cursor:pointer;user-select:none;margin:0}
+  .chip-toggle.on,.chip-toggle:hover{background:var(--swad-green);border-color:var(--swad-green);color:#fff}
+
+  .cat-nav{position:sticky;top:0;z-index:102;display:flex;gap:.4rem;overflow-x:auto;white-space:nowrap;background:var(--swad-cream);margin:0 -1rem 1rem;padding:.65rem 1rem;border-bottom:1px solid #f0e6d6;scrollbar-width:none}
+  .cat-nav::-webkit-scrollbar{display:none}
+  .cat-nav a{display:inline-flex;align-items:center;gap:.4rem;padding:.38rem 1rem;border-radius:999px;background:#fff;border:1px solid #e7dcc8;color:var(--swad-green);font-weight:600;font-size:.9rem;text-decoration:none;transition:.15s}
+  .cat-nav a:hover{background:var(--swad-green-soft)}
+  .cat-nav a.active{background:var(--swad-green);border-color:var(--swad-green);color:#fff;box-shadow:0 4px 10px rgba(6,95,70,.25)}
+  .cat-nav a .n{background:rgba(6,95,70,.1);color:var(--swad-green);border-radius:999px;font-size:.72rem;padding:0 .45rem;font-weight:700}
+  .cat-nav a.active .n{background:rgba(255,255,255,.25);color:#fff}
+
+  .menu-section{scroll-margin-top:74px}
+  .cat-title{font-weight:800;color:var(--swad-green);margin:1.5rem 0 1rem;display:flex;align-items:center;gap:.7rem;font-size:1.3rem}
+  .cat-title::after{content:"";flex:1;height:3px;background:linear-gradient(90deg,var(--swad-gold-2),transparent);border-radius:2px}
+  .cat-title .fs-6{font-weight:600;color:var(--swad-muted)}
+
+  .menu-card{border:1px solid #f1e7d6;border-radius:18px;overflow:hidden;background:#fff;
+    box-shadow:0 3px 12px rgba(31,41,55,.06);transition:transform .2s, box-shadow .2s;display:flex;flex-direction:column}
+  .menu-card:hover{transform:translateY(-5px);box-shadow:0 16px 32px rgba(31,41,55,.14)}
+  .menu-card .img-wrap{position:relative;overflow:hidden;height:170px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#f7f2e7 0%,#eefaf4 100%)}
+  .menu-card .img-wrap img{max-width:100%;max-height:100%;width:auto;height:auto;
+    object-fit:contain;padding:.7rem;transition:transform .25s}
+  .menu-card:hover .img-wrap img{transform:scale(1.05)}
+  .menu-card .card-body{display:flex;flex-direction:column;flex:1;padding:.9rem .95rem 1rem}
+  .menu-card .card-title{font-weight:800;font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+  .price-tag{font-weight:800;color:#b45309;background:#fef3c7;border-radius:999px;
+    padding:.18rem .6rem;font-size:.92rem;white-space:nowrap}
+  .desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    font-size:.84rem;line-height:1.5;color:var(--swad-muted);margin:.4rem 0 .5rem}
+  .bn-name{font-size:.88rem;color:var(--swad-green-2);font-weight:600;margin-top:.1rem;overflow-wrap:anywhere}
+  .veg-row{display:flex;align-items:center;gap:.45rem;font-size:.8rem;font-weight:600;color:var(--swad-muted)}
+
+  .food-badge{position:absolute;top:.55rem;left:.55rem;background:rgba(255,255,255,.95);border-radius:999px;padding:.2rem .6rem;font-size:.75rem;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.14);display:inline-flex;align-items:center;gap:.3rem;letter-spacing:.02em}
+  .prep-chip{position:absolute;bottom:.55rem;right:.55rem;background:rgba(17,24,39,.78);color:#fff;border-radius:999px;padding:.2rem .65rem;font-size:.74rem;font-weight:600;backdrop-filter:blur(3px)}
+  .unavailable{filter:grayscale(1);opacity:.6}
+
+  .btn-add{width:100%;border-radius:12px;border:none;background:var(--swad-green);color:#fff;font-weight:700;font-size:.92rem;padding:.55rem 0;transition:.15s;box-shadow:0 4px 10px rgba(6,95,70,.22)}
+  .btn-add:hover{background:var(--swad-green-2);color:#fff;transform:translateY(-1px)}
+  .stepper{display:inline-flex;align-items:center;gap:.15rem;background:var(--swad-green-2);border-radius:12px;padding:.22rem;box-shadow:0 3px 8px rgba(14,122,95,.3)}
+  .stepper button{width:32px;height:32px;border:none;border-radius:9px;background:rgba(255,255,255,.18);color:#fff;font-weight:800;font-size:1.05rem;line-height:1;display:grid;place-items:center}
+  .stepper button:hover{background:rgba(255,255,255,.35)}
+  .stepper .qty{min-width:30px;text-align:center;color:#fff;font-weight:800}
+  .stepper-wrap{margin-top:auto;padding-top:.3rem;display:flex;justify-content:stretch}
+  .stepper-wrap .btn-add{max-width:none}
+  .stepper-wrap .stepper{width:100%;justify-content:space-between}
+
+  .veg-dot{width:13px;height:13px;border:2px solid #16a34a;border-radius:3px;display:inline-grid;place-items:center;flex:none}
+  .veg-dot::after{content:"";width:6px;height:6px;border-radius:50%;background:#16a34a}
+  .nonveg-dot{width:13px;height:13px;border:2px solid #dc2626;border-radius:3px;display:inline-grid;place-items:center;flex:none}
+  .nonveg-dot::after{content:"";width:6px;height:6px;border-radius:50%;background:#dc2626}
+
+  #cart-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:.9rem;z-index:1030;
+    width:min(660px,calc(100% - 1.4rem));background:#111827;color:#fff;padding:.6rem .7rem .6rem 1.1rem;
+    border-radius:999px;box-shadow:0 12px 34px rgba(0,0,0,.35);display:flex;justify-content:space-between;
+    align-items:center;gap:.8rem;transition:background .25s;border:1px solid rgba(255,255,255,.08)}
+  #cart-bar.flash{background:#065f46}
+  #cart-bar .badge-count{background:var(--swad-gold-2);color:#111827;border-radius:999px;min-width:26px;padding:.15rem .55rem;font-weight:800;display:inline-grid;place-items:center}
+  #cart-bar .badge-count.pop{animation:pop .3s ease}
+  @keyframes pop{50%{transform:scale(1.35)}}
+  #cart-bar .muted{opacity:.65;font-size:.9rem}
+  #cart-bar .btn{border-radius:999px;font-weight:700;padding:.5rem 1.3rem;flex:none}
+
+  .cart-line{display:flex;align-items:flex-start;gap:.5rem;padding:.6rem 0;border-bottom:1px dashed #e5e7eb}
+  .cart-line:last-child{border-bottom:none}
+  .cart-line .form-control{border-radius:8px;font-size:.85rem}
+  .cart-line .stepper{background:var(--swad-green-2);padding:.15rem}
+  .cart-line .stepper button{width:26px;height:26px;font-size:.95rem}
+  .modal-content{border-radius:16px;border:none}
+  .modal-footer{border-top:none}
+
+  .call-row .btn{border-radius:999px;font-weight:700;font-size:.9rem;padding:.5rem 1.1rem;border-width:1.5px}
+  .call-row .btn-outline-primary{border-color:var(--swad-green-2);color:var(--swad-green)}
+  .call-row .btn-outline-primary:hover{background:var(--swad-green-2);border-color:var(--swad-green-2)}
+  #no-results{text-align:center;padding:2.5rem 1rem;color:var(--swad-muted)}
+  #no-results .big{font-size:2.4rem}
+  .empty-note{background:#fff;border:1px dashed #e0d3ba;border-radius:16px;padding:2rem 1.2rem;text-align:center;color:var(--swad-muted)}
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="menu-hero">
+  {% if session %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2" style="position:relative;z-index:1">
+      <div>
+        <h2>Table {{ session.table.number }} — Menu</h2>
+        <p class="mb-0 opacity-75">Order from your phone</p>
+      </div>
+      <span class="table-pill">🍽️ Table {{ session.table.number }} · {{ session.table.seats }} seats</span>
+    </div>
+  {% else %}
+    <div style="position:relative;z-index:1">
+      <h2>Menu</h2>
+      <p class="mb-0 opacity-75">Scan the table QR — or pick your table in the cart</p>
+    </div>
+  {% endif %}
+</div>
+
+{% if session %}
+<div class="call-row d-flex flex-wrap gap-2 mb-3">
+  <form method="post" action="/call/" class="d-flex flex-wrap gap-2">{% csrf_token %}
+    <button name="type" value="WAITER" class="btn btn-outline-primary">📣 Call Waiter</button>
+    <button name="type" value="BILL" class="btn btn-outline-success">🧾 Request Bill</button>
+  </form>
+</div>
+{% endif %}
+
+<form method="get" class="row g-2 mb-3 search-bar align-items-center">
+  <div class="col-12 col-sm-7 col-md-5">
+    <div class="search-wrap">
+      <span class="search-ico">🔍</span>
+      <input name="q" id="search-input" value="{{ q }}" class="form-control ps-5" placeholder="Search dishes…" autocomplete="off">
+    </div>
+  </div>
+  <div class="col-auto">
+    <label class="chip-toggle {% if veg %}on{% endif %}">
+      <input type="checkbox" name="veg" value="1" class="d-none" {% if veg %}checked{% endif %}
+             onchange="this.closest('label').classList.toggle('on'); this.form.submit()">
+      🌱 Veg only
+    </label>
+  </div>
+  <div class="col-auto"><button class="btn btn-primary rounded-pill px-4 fw-semibold">Search</button></div>
+  {% if q or veg %}<div class="col-auto"><a href="/menu/" class="btn btn-outline-secondary rounded-pill">Reset</a></div>{% endif %}
+</form>
+
+<nav class="cat-nav">
+  {% for cat in categories %}{% if cat.is_active %}
+    <a href="#cat-{{ cat.id }}" data-nav="{{ cat.id }}">{{ cat.name }} <span class="n" data-count="{{ cat.id }}">0</span></a>
+  {% endif %}{% endfor %}
+</nav>
+
+{% if not items %}
+  <div class="empty-note">No menu items yet.<br><small>Ask staff to add some from Manage → Menu.</small></div>
+{% endif %}
+
+{% for cat in categories %}
+  {% if cat.is_active %}
+  <section class="menu-section" id="cat-{{ cat.id }}" data-cat="{{ cat.id }}">
+    <h3 class="cat-title">{{ cat.name }}</h3>
+    <div class="row g-3">
+    {% for item in items %}
+      {% if item.category_id == cat.id %}
+      <div class="col-6 col-md-4 col-xl-3 menu-item">
+        <div class="card menu-card h-100" data-id="{{ item.id }}" data-name="{{ item.name }}" data-price="{{ item.price }}"
+             data-veg="{% if item.is_veg %}1{% else %}0{% endif %}"
+             data-search="{{ item.name }} {{ item.description }}">
+          <div class="img-wrap">
+            {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy">
+            {% else %}<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Crect fill='%23d1fae5' width='400' height='300'/%3E%3Ctext x='200' y='155' text-anchor='middle' font-size='60'%3E🍽️%3C/text%3E%3C/svg%3E" alt="">{% endif %}
+            <span class="food-badge" title="{% if item.is_veg %}Veg{% else %}Non-veg{% endif %}">
+              {% if item.is_veg %}🌱 Veg{% else %}🍗 Non-veg{% endif %}
+            </span>
+            <span class="prep-chip">⏱ {{ item.prep_time_min }} min</span>
+          </div>
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <h5 class="card-title mb-0">{{ item.name }}</h5>
+              <span class="price-tag">{{ CURRENCY }} {{ item.price }}</span>
+            </div>
+            {% if item.description %}<p class="desc mb-2">{{ item.description }}</p>
+            {% else %}<div class="mb-2"></div>{% endif %}
+            <div class="stepper-wrap">
+              <button type="button" class="btn-add" onclick="addItem(this)">+ Add</button>
+              <div class="stepper d-none">
+                <button type="button" onclick="changeQty(this,-1)" aria-label="minus">−</button>
+                <span class="qty">0</span>
+                <button type="button" onclick="changeQty(this,1)" aria-label="plus">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+{% endfor %}
+
+<div id="no-results" class="d-none">
+  <div class="big">🔍</div>
+  <h5 class="text-dark">No dishes found</h5>
+  <p class="mb-2">Try a different search or clear filters.</p>
+  <a href="/menu/" class="btn btn-outline-primary rounded-pill">Clear filters</a>
+</div>
+
+<div id="cart-bar">
+  <span class="d-flex align-items-center gap-2">
+    <span class="badge-count" id="cart-count">0</span>
+    <span id="cart-summary" class="muted">Cart empty</span>
+  </span>
+  <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#cartModal">View Cart →</button>
+</div>
+
+<div class="modal fade" id="cartModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content text-dark">
+  <div class="modal-header border-0 pb-0"><h5 class="modal-title fw-bold">Review cart</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div class="mb-3">
+      <label for="table-select" class="form-label fw-bold mb-1">Your table</label>
+      <select id="table-select" class="form-select form-select-lg rounded-pill">
+        <option value="">— Select table —</option>
+        {% for t in tables %}
+        <option value="{{ t.id }}" {% if session and session.table_id == t.id %}selected{% endif %}>
+          Table {{ t.number }} · {{ t.seats }} seats{% if t.status == "OCCUPIED" %} · busy{% endif %}
+        </option>
+        {% endfor %}
+      </select>
+      <div class="form-text">No QR scan? Pick your table here.</div>
+    </div>
+    <div id="cart-items"></div>
+    <div class="d-flex justify-content-between fw-bold fs-5 mt-3 pt-2 border-top">
+      <span>Total</span><span id="modal-total">{{ CURRENCY }} 0.00</span>
+    </div>
+    <textarea id="order-note" class="form-control mt-3" rows="2" placeholder="Order note (optional)"></textarea>
+  </div>
+  <div class="modal-footer border-0 pt-0">
+    <button class="btn btn-outline-secondary rounded-pill" onclick="clearCart()">Clear</button>
+    <button id="confirm-btn" class="btn btn-success rounded-pill px-4 fw-bold" onclick="confirmOrder()">Confirm Order</button>
+  </div>
+</div></div></div>
+
+<div style="height:90px"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let cart = JSON.parse(localStorage.getItem("cart") || "{}"); // id -> {name, price, qty, note}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "k-" + Date.now() + "-" + Math.random().toString(36).slice(2));
+const fmt = n => "{{ CURRENCY }} " + n.toFixed(2);
+
+function persist(){ localStorage.setItem("cart", JSON.stringify(cart)); }
+function save(){ persist(); render(); }
+
+function cardOf(btn){ return btn.closest(".menu-card"); }
+
+function addItem(btn){
+  const card = cardOf(btn);
+  const id = card.dataset.id;
+  cart[id] = cart[id] || {name: card.dataset.name, price: parseFloat(card.dataset.price), qty: 0, note: ""};
+  cart[id].qty++;
+  save(); flashBar();
+}
+
+function changeQty(btn, delta){
+  const id = cardOf(btn).dataset.id;
+  if(!cart[id]) return;
+  cart[id].qty += delta;
+  if(cart[id].qty <= 0) delete cart[id];
+  save();
+}
+
+function modalQty(id, delta){
+  if(!cart[id]) return;
+  cart[id].qty += delta;
+  if(cart[id].qty <= 0) delete cart[id];
+  save();
+}
+
+function removeItem(id){ delete cart[id]; save(); }
+
+function setNote(id, v){ cart[id].note = v; persist(); }
+
+function clearCart(){
+  if(!Object.keys(cart).length) return;
+  if(!confirm("Clear the cart?")) return;
+  cart = {}; save();
+}
+
+function flashBar(){
+  const bar = document.getElementById("cart-bar");
+  bar.classList.add("flash"); setTimeout(()=>bar.classList.remove("flash"), 300);
+}
+
+function render(){
+  let total = 0, count = 0;
+  for(const it of Object.values(cart)){ total += it.price * it.qty; count += it.qty; }
+
+  const badge = document.getElementById("cart-count");
+  if(badge.textContent !== String(count)){ badge.classList.remove("pop"); void badge.offsetWidth; badge.classList.add("pop"); }
+  badge.textContent = count;
+
+  const summary = document.getElementById("cart-summary");
+  summary.textContent = count ? `${count} item${count>1?"s":""} · ${fmt(total)}` : "Cart empty";
+  summary.classList.toggle("muted", !count);
+  document.getElementById("modal-total").textContent = fmt(total);
+
+  let html = "";
+  for(const [id, it] of Object.entries(cart)){
+    html += `<div class="cart-line">
+      <div class="flex-grow-1">
+        <div class="d-flex justify-content-between gap-2"><b>${esc(it.name)}</b><b>${fmt(it.price*it.qty)}</b></div>
+        <input class="form-control mt-1" value="${esc(it.note||"")}" placeholder="Note (optional)" oninput="setNote(${id}, this.value)">
+      </div>
+      <div class="stepper ms-1">
+        <button type="button" onclick="modalQty(${id},-1)">−</button>
+        <span class="qty">${it.qty}</span>
+        <button type="button" onclick="modalQty(${id},1)">+</button>
+      </div>
+      <button class="btn btn-sm btn-outline-danger ms-1" onclick="removeItem(${id})" aria-label="remove">×</button>
+    </div>`;
+  }
+  document.getElementById("cart-items").innerHTML = html || `<div class="text-muted text-center py-3">Cart is empty</div>`;
+
+  document.querySelectorAll(".menu-card").forEach(card=>{
+    const qty = cart[card.dataset.id] ? cart[card.dataset.id].qty : 0;
+    const addBtn = card.querySelector(".btn-add");
+    const stepper = card.querySelector(".stepper");
+    if(qty > 0){
+      addBtn.classList.add("d-none"); stepper.classList.remove("d-none");
+      stepper.querySelector(".qty").textContent = qty;
+    }else{
+      addBtn.classList.remove("d-none"); stepper.classList.add("d-none");
+    }
+  });
+}
+
+function getCookie(name){ const m = document.cookie.match(new RegExp("(^| )"+name+"=([^;]+)")); return m ? m[2] : ""; }
+
+async function confirmOrder(){
+  const btn = document.getElementById("confirm-btn");
+  const items = Object.entries(cart).map(([id, it]) => ({menu_item_id: parseInt(id), quantity: it.qty, note: it.note || ""}));
+  if(!items.length){ alert("Cart is empty."); return; }
+  btn.disabled = true; btn.textContent = "Sending…";
+  try{
+    // Ensure a table session: if none yet (or the guest switched tables),
+    // start it first — QR scan not required anymore.
+    const tableSel = document.getElementById("table-select");
+    const wantTable = tableSel ? tableSel.value : "";
+    const curTable = "{{ session.table_id|default:"" }}";
+    if(!wantTable){ alert("Pick your table first."); btn.disabled = false; btn.textContent = "Confirm Order"; return; }
+    if(wantTable !== String(curTable)){
+      const sres = await fetch("/table/select/", {method: "POST",
+        headers: {"X-CSRFToken": getCookie("csrftoken")},
+        body: new URLSearchParams({table_id: wantTable})});
+      if(!sres.ok){
+        const err = await sres.json().catch(() => ({}));
+        alert(err.error || "Could not set the table.");
+        btn.disabled = false; btn.textContent = "Confirm Order"; return;
+      }
+    }
+    // Same key on retry (double-click / network glitch) must not duplicate the order.
+    let key = localStorage.getItem("order_key");
+    if(!key){ key = uuid(); localStorage.setItem("order_key", key); }
+    const res = await fetch("/order/confirm/", {method: "POST",
+      headers: {"Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken")},
+      body: JSON.stringify({items, note: document.getElementById("order-note").value, idempotency_key: key})});
+    const data = await res.json();
+    if(!res.ok){ alert(data.error || "Order failed."); btn.disabled = false; btn.textContent = "Confirm Order"; return; }
+    localStorage.removeItem("order_key");
+    cart = {}; save();
+    window.location = "/order/" + data.order_no + "/status/";
+  }catch(e){
+    alert("Network error — tap Confirm again to retry.");
+    btn.disabled = false; btn.textContent = "Confirm Order";
+  }
+}
+
+/* ---- live search + veg filter (client-side, instant) ---- */
+const searchInput = document.getElementById("search-input");
+const vegInput = document.querySelector('input[name="veg"]');
+function filterCards(){
+  const q = (searchInput?.value || "").trim().toLowerCase();
+  const vegOnly = vegInput?.checked;
+  let any = false;
+  document.querySelectorAll(".menu-section").forEach(sec=>{
+    let visible = 0;
+    sec.querySelectorAll(".menu-item").forEach(wrap=>{
+      const card = wrap.querySelector(".menu-card");
+      const hay = (card.dataset.search || "").toLowerCase();
+      const ok = (!q || hay.includes(q)) && (!vegOnly || card.dataset.veg === "1");
+      wrap.classList.toggle("d-none", !ok);
+      if(ok) visible++;
+    });
+    sec.classList.toggle("d-none", visible === 0);
+    const pill = document.querySelector(`.n[data-count="${sec.dataset.cat}"]`);
+    if(pill) pill.textContent = visible;
+    const nav = document.querySelector(`.cat-nav a[data-nav="${sec.dataset.cat}"]`);
+    if(nav) nav.classList.toggle("d-none", visible === 0);
+    if(visible > 0) any = true;
+  });
+  document.getElementById("no-results").classList.toggle("d-none", any || (!q && !vegOnly));
+  onScroll();
+}
+if(searchInput){
+  searchInput.addEventListener("input", filterCards);
+  searchInput.form?.addEventListener("submit", e=>{ /* allow server search too */ });
+}
+
+/* ---- scroll-spy for category nav ---- */
+function onScroll(){
+  const y = window.scrollY + 130;
+  let current = null;
+  document.querySelectorAll(".menu-section:not(.d-none)").forEach(sec=>{
+    if(sec.offsetTop <= y) current = sec.id;
+  });
+  document.querySelectorAll(".cat-nav a").forEach(a=>{
+    a.classList.toggle("active", current && a.getAttribute("href") === "#" + current);
+  });
+}
+window.addEventListener("scroll", onScroll, {passive:true});
+
+render();
+filterCards();
+</script>
+{% endblock %}

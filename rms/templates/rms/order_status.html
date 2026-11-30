@@ -1,0 +1,17 @@
+{% extends "rms/base.html" %}
+{% block content %}
+<h2>Order {{ order.order_no }} — Table {{ order.session.table.number }}</h2>
+<p>Status: <b id="status">{{ order.status }}</b> · <span id="total">{{ CURRENCY }} {{ order.subtotal }}</span></p>
+<ul>{% for i in order.items.all %}<li>{{ i.quantity }} × {{ i.menu_item.name }} — {{ CURRENCY }} {{ i.line_total }}{% if i.note %} ({{ i.note }}){% endif %}</li>{% endfor %}</ul>
+<p class="text-muted">This page refreshes automatically. / পেজটি নিজে নিজে আপডেট হবে।</p>
+<a href="/menu/" class="btn btn-primary">Back to menu / মেনুতে ফিরুন</a>
+<a href="/order/{{ order.order_no }}/token/" class="btn btn-outline-secondary" target="_blank">🖨️ Print Token / টোকেন প্রিন্ট</a>
+{% endblock %}
+{% block scripts %}
+<script>
+setInterval(async () => {
+  const r = await fetch("/api/order/{{ order.order_no }}/");
+  if(r.ok){ const d = await r.json(); document.getElementById("status").textContent = d.status; document.getElementById("total").textContent = "{{ CURRENCY }} " + d.subtotal; }
+}, {{ POLL_INTERVAL_MS }});
+</script>
+{% endblock %}

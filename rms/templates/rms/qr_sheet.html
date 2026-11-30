@@ -1,0 +1,14 @@
+{% extends "rms/base.html" %}
+{% block content %}
+<h2 class="no-print">QR Codes — print this page</h2>
+<div class="row g-4">
+{% for t in tables %}
+<div class="col-6 col-md-4 text-center border p-3">
+  <h3>{{ RESTAURANT_NAME }}</h3><h4>Table {{ t.number }}</h4>
+  <img src="/manage/tables/{{ t.id }}/qr.png" style="width:200px;height:200px" alt="QR Table {{ t.number }}">
+  <p class="small">Scan to order</p>
+</div>
+{% endfor %}
+</div>
+<button class="btn btn-primary no-print mt-3" onclick="window.print()">Print</button>
+{% endblock %}
