@@ -1,1 +1,31 @@
+# Environment
+.env
+.env.*
+!.env.example
 
+# Virtual environment
+.venv/
+.venv-restaurant/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Django generated files
+staticfiles/
+media/
+
+# Local database
+db.sqlite3
+
+# IDE
+.vscode/
+.idea/
+
+# Backup
+*.bak
+
+
+sqlite_backup.json
